@@ -890,6 +890,215 @@ html[data-tema=okul] .ben-ad,html[data-tema=okul] .tm-scope .cell-match{backgrou
 .tm-scope .yazdir-page-outer{max-width:1000px;}
 .yazdir-page .ben-ad{background:none!important;color:inherit!important;font-weight:inherit;padding:0;border-radius:0;}
 
+
+/* ==============================================================
+ * MOBİL DÜZEN — kısa ekranlar: tek ay + tek gün, açılır bölümler,
+ * ayarlarda menü → alt sayfa. Geniş ekranda hiçbiri etkili değildir.
+ * ============================================================== */
+.yalniz-mobil,.mt-geri{display:none!important;}
+.ayar-alt-baslik{display:none;}
+@media screen and (max-width:900px){
+  .yalniz-genis{display:none!important;}
+  .yalniz-mobil{display:flex!important;}
+  .mobile-topbar{height:54px;gap:8px;}
+  .mobile-topbar .ikon-btn{width:40px;height:40px;}
+  .mobile-topbar.ic-sayfa .mt-geri{display:inline-flex!important;}
+  .mobile-topbar.ic-sayfa .mt-logo,.mobile-topbar.ic-sayfa [data-tema-ac],.mobile-topbar.ic-sayfa #mtCikisYap{display:none!important;}
+  .mobile-topbar .mt-title{font-size:16px;}
+  main.content{padding:64px 10px 76px;}
+  .mobile-bottom-nav button,.tm-alt button{min-height:48px;}
+  .mobile-bottom-nav button .ico,.tm-alt button .ico{font-size:20px;padding:2px 12px;}
+  .card{padding:12px;margin-bottom:10px;}
+  #main > .card > h2,#main > .card > .desc,.card-divider,#main > .card > div > h2{display:none;}
+  .subhead{display:none;}
+  .subtabs{margin:0 0 12px!important;padding:0;gap:6px;}
+  .subtabs button{min-height:40px;flex:1 1 0;padding:0 8px;}
+  button.btn{min-height:44px;padding:0 15px;}
+  button.btn.small{min-height:38px;padding:0 11px;}
+  .small-muted{font-size:12px;}
+  .field{gap:4px;}
+  .field-grid{grid-template-columns:1fr 1fr;gap:10px;}
+  .row{gap:10px;}
+
+  /* açılır bölümler */
+  .subcard{margin-bottom:0;border-top:1px solid var(--line);border-radius:0;padding:0 0 12px;}
+  .subcard:first-of-type{border-top:0;}
+  .subcard[data-kat] > .subcard-title{margin:0;min-height:46px;cursor:pointer;font-size:14.5px;}
+  .subcard[data-kat] > .subcard-title:after{content:"";width:9px;height:9px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(-135deg);margin:4px 5px 0 4px;flex-shrink:0;}
+  .subcard[data-kat] > .subcard-title .count{margin-left:auto;font-size:12.5px;text-align:right;}
+  .subcard.kapali{padding-bottom:0;}
+  .subcard.kapali > .subcard-title:after{transform:rotate(45deg);margin-top:-5px;}
+  .subcard.kapali > *:not(:first-child){display:none!important;}
+  [data-kat=donemler] .count,[data-kat=tarihler] .subcard-title .count{display:none;}
+  .subhead + .subcard{border-top:0;}
+  .ekyer-grid{grid-template-columns:1fr;}
+  details.bilgi{border-top:1px solid var(--line);font-size:13px;color:var(--muted);}
+  details.bilgi summary{min-height:44px;display:flex;align-items:center;gap:8px;font-weight:700;color:var(--navy);cursor:pointer;}
+
+  /* özet */
+  .ozet-bas{display:none;}
+  .ozet-hizli{grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:10px;}
+  .ozet-hizli button{flex-direction:column;justify-content:center;gap:4px;text-align:center;font-size:11.5px;line-height:1.2;padding:8px 3px;min-height:74px;}
+  .ozet-iki{gap:10px;margin-bottom:10px;}
+  .ozet-sayilar{grid-template-columns:repeat(4,1fr);}
+  .ozet-sayilar div{padding:8px 4px;text-align:center;font-size:11px;line-height:1.25;border-top:0!important;border-left:1px solid var(--line)!important;}
+  .ozet-sayilar div:first-child{border-left:0!important;}
+  .ozet-sayilar b{font-size:18px;}
+  .nobet-kart{padding:11px 13px;}
+  .nobet-kart h2{font-size:17px;display:inline-block;margin-right:8px;}
+  .nobet-kart .ust-bilgi{margin:0;font-size:12.5px;}
+  .tatil{margin:0;font-size:11.5px;padding:2px 7px;}
+  .nobet-yerler{margin-top:7px;gap:0 14px;}
+  .nobet-yerler > div{padding:5px 0;}
+  .nobet-yerler .ad{font-size:13.5px;line-height:1.3;}
+  .nobet-yer{font-size:11.5px;}
+  .notice{padding:9px 11px;margin:0 0 10px;font-size:12.5px;}
+
+  /* dağıtım: tek ay, tek gün */
+  .ay-serit{display:flex!important;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 8px;}
+  .ay-serit::-webkit-scrollbar{display:none;}
+  .ay-serit button{flex:1 0 auto;min-width:54px;min-height:40px;padding:0 10px;border-radius:var(--radius-sm);border:1.5px solid var(--line);background:var(--card);font-weight:700;font-size:13.5px;color:var(--muted);}
+  .ay-serit button.active{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-2);}
+  .ay-kart:not(.secili){display:none;}
+  .dagitim-eylem{display:flex;gap:8px;margin:0 0 4px!important;}
+  .dagitim-eylem .btn{flex:1 1 auto;white-space:normal;line-height:1.2;font-size:13px!important;padding:0 10px!important;}
+
+  /* listeler kart satırı olur */
+  .mobil-liste .table-scroll,.table-scroll.mobil-liste,.table-scroll:has(> .mobil-liste){border:0;overflow:visible;}
+  table.data.mobil-liste{min-width:0;display:block;margin-top:6px!important;}
+  table.data.mobil-liste tbody{display:block;}
+  table.data.mobil-liste tr{display:grid;grid-template-columns:1fr auto;align-items:center;gap:1px 8px;padding:8px 0;border-bottom:1px solid var(--line);}
+  table.data.mobil-liste tr:has(th){display:none;}
+  table.data.mobil-liste td{border:0;padding:0;text-align:left!important;background:transparent!important;font-size:12.5px;}
+  table.data.mobil-liste td.empty{grid-column:1/-1;padding:8px 0;}
+  table.data.istisna-tablo td:nth-child(1){font-size:14px;}
+  table.data.istisna-tablo td:nth-child(2){grid-column:1;grid-row:2;}
+  table.data.istisna-tablo td:nth-child(3){grid-column:1;grid-row:3;color:var(--muted);}
+  table.data.istisna-tablo td:nth-child(4){grid-column:2;grid-row:1/4;display:flex;gap:6px;}
+  table.data.istisna-tablo td:nth-child(4) .btn{font-size:0;width:42px;min-height:42px;padding:0;gap:0;}
+  table.data.istisna-tablo td:nth-child(4) .btn .ico{font-size:18px;}
+  table.data.istisna-tablo .tip-badge{padding:2px 9px;font-size:11.5px;}
+  .chipbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;}
+  .chipbar button{flex:0 0 auto;min-height:36px;font-size:12.5px;}
+  #istisnaFormCard .ist-form{display:none;}
+  #istisnaFormCard.form-acik .ist-form{display:block;border:0;}
+  #istisnaFormCard.form-acik .ist-liste,#istisnaFormCard.form-acik .ist-ac{display:none!important;}
+  #istisnaFormCard .ist-ac{width:100%;margin-bottom:6px;}
+  #istisnaFormCard .ist-form .action-bar{position:sticky;bottom:calc(64px + env(safe-area-inset-bottom));background:var(--card);padding:8px 0;z-index:5;}
+  #istisnaFormCard .ist-form .field{min-width:0!important;flex:1 1 100%;}
+  #istisnaFormCard .ist-form #istIzinWrap .field{flex:1 1 120px;}
+  .ist-liste .field{width:100%!important;}
+  .ist-liste .field label{display:none;}
+
+  /* istatistik */
+  .stat-row,.tm-scope .stat-row{margin:0;border-width:0 0 1px;border-radius:0;}
+  .stat-row-head,.tm-scope .stat-row-head{padding:0 2px;min-height:42px;}
+  .stat-row-head > div:first-child{display:grid;grid-template-columns:1fr 64px;align-items:center;gap:10px;}
+  .stat-row-head .stat-ad{font-size:13.5px;}
+  .tm-scope .stat-bar-track{margin:0;}
+  .tm-scope .donem-baslik,.tm-scope .stat-legend{display:none;}
+
+  /* ayarlar: menü → alt sayfa */
+  .ayar-kart .subtabs{flex-direction:column;overflow:visible;gap:0;margin:0!important;}
+  .ayar-kart .subtabs button{width:100%;flex:none;justify-content:flex-start;min-height:56px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none!important;color:var(--text)!important;font-size:15.5px;padding:0 4px;gap:14px;}
+  .ayar-kart .subtabs button:last-child{border-bottom:0;}
+  .ayar-kart .subtabs button .ico{font-size:21px;color:var(--accent);}
+  .ayar-kart .subtabs button:after{content:"";margin-left:auto;width:9px;height:9px;border:solid var(--muted);border-width:2px 2px 0 0;transform:rotate(45deg);margin-right:6px;}
+  .ayar-kart:not(.acik) .ayar-icerik{display:none;}
+  .ayar-kart.acik > .subtabs{display:none;}
+  .ayar-icerik .subtabs{flex-direction:row;margin-bottom:8px!important;}
+  .ayar-icerik .subtabs button{flex:1 1 0;width:auto;min-height:40px;justify-content:center;font-size:12.5px;gap:5px;border:1.5px solid var(--line);border-radius:var(--radius-sm);padding:0 4px;}
+  .ayar-icerik .subtabs button:last-child{border-bottom:1.5px solid var(--line);}
+  .ayar-icerik .subtabs button:after{display:none;}
+  .ayar-icerik .subtabs button .ico{font-size:15px;}
+  .ayar-icerik .subtabs button.active{background:var(--accent-soft)!important;border-color:var(--accent)!important;color:var(--accent-2)!important;}
+  .ayar-icerik .pill{padding:6px 10px;font-size:12px;margin:0 4px 6px 0;}
+  .period-list{gap:0;}
+  .period-row{border:0;border-top:1px solid var(--line);border-radius:0;padding:8px 0;grid-template-columns:1fr 1fr;gap:2px 8px;}
+  .period-row .field label{display:none;}
+  .settings-row{gap:10px;align-items:stretch;}
+  .settings-row .field.f-narrow{flex:none;flex-direction:row;align-items:center;justify-content:space-between;}
+  .settings-row .field.f-narrow input{width:84px;}
+  .ekyer-chips .check-chip{min-height:38px;padding:4px 10px;}
+  table.data.yer-tablo td:nth-child(1){font-size:14.5px;}
+  table.data.yer-tablo td:nth-child(2){display:flex;align-items:center;gap:6px;justify-content:flex-end;}
+  table.data.yer-tablo td:nth-child(2):before{content:"Kişi";color:var(--muted);font-size:12px;}
+  table.data.yer-tablo td:nth-child(2) input{width:62px!important;min-height:38px;}
+  .action-bar:has([data-act=saveKurum]),.action-bar:has([data-act=saveAyarlar]){bottom:calc(60px + env(safe-area-inset-bottom));}
+
+  /* baskı önizlemesi: küçük tek sayfa */
+  .onizleme{position:relative;}
+  .onizleme:not(.acik){max-height:330px;overflow:hidden;border-radius:var(--radius);}
+  .onizleme-dugme{width:100%;margin:8px 0;justify-content:center;}
+  #printArea .card{width:1000px;zoom:var(--onizleme-olcek,.37);padding:26px 30px;margin-bottom:24px;}
+  #printArea .schedule-header-wrap{flex-wrap:nowrap;}
+  #printArea .schedule-title h2{font-size:18px;display:block;}
+  #printArea table.schedule th,#printArea table.schedule td{font-size:13px;padding:8px 6px;}
+  #printArea .sign-container{flex-direction:row;gap:0;padding:0 8%;}
+  #printArea .sign-box{width:240px;}
+
+  .yaz-filtre{display:grid!important;grid-template-columns:1fr 1fr;gap:8px!important;}
+  .yaz-filtre .field{min-width:0!important;}
+  .yaz-filtre .field:first-child,.yaz-filtre .field:last-child{grid-column:1/-1;}
+  .yaz-filtre .btn{width:100%;}
+  #tmPrintArea.onizleme:not(.acik){max-height:calc(61vw + 8px);}
+  .ayar-icerik .field.f-full{margin-bottom:8px;}
+  table.data.yer-tablo td:nth-child(4){display:flex;gap:6px;}
+
+  /* öğretmen */
+  .tm-ust-ic{padding:6px 10px;min-height:52px;}
+  .tm-ust .ikon-btn,.tm-ust .giris{width:40px;height:40px;}
+  .tm-scope .ic{padding:10px 10px 74px;}
+  .tm-satir{margin-bottom:10px;gap:0;}
+  .tm-grup button{height:38px;}
+  .tm-yayin{display:none;}
+  .g-bugun .tm-yayin-alt{display:block;text-align:center;font-size:12px;color:var(--muted);margin:10px 0 0;}
+  .g-bugun > .tm-blok,.g-bugun > .msg,.g-program > .tm-kartlar,.g-program > .tm-yayin-alt{display:none;}
+  .tm-kartlar{margin:0;gap:10px;}
+  .ben-sira{font-size:18px;}
+  .ben-liste{margin-top:8px;}
+  .ben-liste li{padding:6px 0;font-size:13px;}
+  .ben-liste li:nth-child(n+4){display:none;}
+  .ben-sec{margin-top:6px;}
+  .tm-blok{padding:10px 12px;}
+  .tm-arac{margin-bottom:8px;gap:8px;}
+  .tm-ay{width:auto;flex:1;gap:4px;}
+  .tm-ay .ay-ad{min-width:0;flex:1;}
+  .tm-ay .ay-ad b{font-size:17px;}
+  .tm-arac:not(.filtre-acik) .field{display:none;}
+  .filtre-dugme.dolu{background:var(--gold-soft);border-color:var(--gold);color:var(--gold);}
+  .gun-dugme{margin-bottom:4px;}
+  .gun-dugme button{min-height:42px;}
+  .gun-baslik{display:none;}
+  .gun-satir{padding:9px 0;align-items:center;font-size:14px;}
+  .gun-satir .nobet-yer{font-size:12.5px;}
+  .tm-scope .yazdir-arac{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
+  .tm-scope .yazdir-arac .field:first-child{grid-column:1/-1;}
+  .tm-scope .yazdir-preview-hint{display:none;}
+  .tm-scope .yazdir-preview-wrap{padding:8px;}
+
+  /* pencereler alttan açılır, düğmeler parmağa yakın */
+  .modal-overlay,.tema-pencere,.tm-scope .tm-giris-overlay{align-items:flex-end;padding:0;}
+  .modal-box,.tema-kutu,.tm-scope .tm-giris-box{max-width:none;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));}
+  .modal-text{margin-bottom:14px;}
+  .modal-actions .btn{flex:1;}
+  .tema-liste{gap:8px;}
+  .tema-ornek{height:52px;}
+}
+@media screen and (max-width:700px){
+  .gun-tablo{border:0;overflow:visible;}
+  .gun-tablo table.data{min-width:0;}
+  .gun-tablo table.data tr:first-child{display:none;}
+  .gun-tablo table.data td{border-width:0 0 1px;padding:10px 4px;text-align:right;font-size:14px;font-weight:700;}
+  .gun-tablo table.data td.yer{text-align:left;background:none!important;font-size:12.5px;color:var(--muted);font-weight:600;width:42%;}
+  .gun-tablo table.data td.hucre-duz{padding-right:24px;}
+  .gun-tablo table.data td.hucre-duz .hucre-kalem-ico{opacity:.6;top:50%;transform:translateY(-50%);font-size:14px;right:2px;}
+  .gun-tablo[data-gun="0"] td:nth-child(n+2):not(:nth-child(2)),.gun-tablo[data-gun="1"] td:nth-child(n+2):not(:nth-child(3)),.gun-tablo[data-gun="2"] td:nth-child(n+2):not(:nth-child(4)),.gun-tablo[data-gun="3"] td:nth-child(n+2):not(:nth-child(5)),.gun-tablo[data-gun="4"] td:nth-child(n+2):not(:nth-child(6)){display:none;}
+}
+@media screen and (min-width:701px){ .gun-serit{display:none!important;} }
+@media screen and (min-width:901px){ .tm-yayin-alt,.filtre-dugme,.onizleme-dugme,.tm-menu [data-view=program]{display:none!important;} }
+@media print{ .onizleme-dugme{display:none!important;} .onizleme{max-height:none!important;overflow:visible!important;} }
+
 /* Resmî çizelge her temada aynı: beyaz kâğıt, standart renkler */
 #printArea,#tmPrintArea{--navy:#122240;--navy-soft:#E9EFF7;--text:#182033;--muted:#5B667C;--gold-soft:#FAF0DC;--card:#fff;--line:#DEE2EA;--baslik-font:var(--font);}
 #printArea .card,.yazdir-page{background:#fff;text-transform:uppercase;}
@@ -903,7 +1112,8 @@ html[data-tema=okul] .ben-ad,html[data-tema=okul] .tm-scope .cell-match{backgrou
 
 <div id="adminRoot" style="display:none;">
 
-<div class="mobile-topbar no-print">
+<div class="mobile-topbar no-print" id="mtUst">
+  <button class="ikon-btn mt-geri" id="mtGeri" type="button" aria-label="Geri" data-ico="geri"></button>
   <img id="mtLogoImg" class="mt-logo" src="" alt="Logo">
   <div style="flex:1;min-width:0;">
     <div class="mt-title" id="mtKurumAd">Nöbet dağıtım programı</div>
@@ -1093,6 +1303,7 @@ function uid(){ return 'id' + Math.random().toString(36).slice(2,10) + Date.now(
 // bulunduğu butonun/metnin rengini otomatik alır.
 const ICONS = {
   ozet: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.2 10 3.4l7 5.8"/><path d="M4.8 8v8.6h10.4V8"/><path d="M8.2 16.6v-4.4h3.6v4.4"/></svg>',
+  filtre: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5.5h14M5.6 10h8.8M8.2 14.5h3.6"/></svg>',
   tema: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.8a7.2 7.2 0 1 0 0 14.4c1.3 0 1.7-.8 1.4-1.7-.4-1.2.3-2.1 1.5-2.1h1.8c1.5 0 2.5-1.1 2.5-2.8 0-4.4-3.3-7.8-7.2-7.8Z"/><path d="M6.4 10.2v.1M7.8 6.7v.1M11.6 6v.1M14.2 8.6v.1"/></svg>',
   cikis: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3.4H4.6a1 1 0 0 0-1 1v11.2a1 1 0 0 0 1 1H8"/><path d="M12.6 6.4 16.4 10l-3.8 3.6M16.2 10H8"/></svg>',
   kilit: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8.8" width="12" height="8" rx="1.8"/><path d="M6.8 8.8V6.4a3.2 3.2 0 0 1 6.4 0v2.4M10 12v1.8"/></svg>',
@@ -1310,6 +1521,16 @@ const GRUP_KISALTMA = {sabah:'SABAH', oglen:'ÖĞLE'};
 let state = null;
 let currentTab = 'ozet';
 let sonYayinTarihi = null;
+// ---- Mobil ekran durumu ----
+let ayarAcik = false;      // ayarlarda menüden bir alt sayfa açıldı mı
+let istFormAcik = false;   // istisna ekleme/düzenleme formu açık mı
+let mobilAy = {};          // grup -> dağıtımda görünen ay sırası
+let mobilGun = null;       // dağıtımda görünen gün sırası (0-4)
+const katDurum = {};       // açılır bölümlerin kullanıcı tarafından seçilen hali
+const SEKME_BASLIK = {dagitim:'Nöbet dağıtımı', istisnalar:'İstisnalar', istatistik:'İstatistikler', yazdir:'Çizelge yazdır', ayarlar:'Ayarlar'};
+const AYAR_BASLIK = {kurum:'Kurum bilgileri', ogretmenler:'Öğretmen listeleri', yerler:'Nöbet yerleri', dagitim:'Dağıtım ayarları', yedek:'Yedekle / yükle', guvenlik:'Yönetici şifresi'};
+function ayarAc(alt){ ayarAcik = !!alt; if(alt) ayarlarSubTab = alt; render(); window.scrollTo(0,0); }
+function istForm(acik){ istFormAcik = acik; if(!acik) istisnaDuzenlenenId = null; render(); window.scrollTo(0,0); }
 let ayarlarSubTab = 'kurum';
 let dagitimGrup = 'sabah';
 let yazdirGrup = 'sabah';
@@ -2966,8 +3187,11 @@ function initNavIcons(){
 }
 initNavIcons();
 
-function switchTab(tab){
+function switchTab(tab, alt){
   currentTab = tab;
+  ayarAcik = tab==='ayarlar' && !!alt;
+  if(ayarAcik) ayarlarSubTab = alt;
+  istFormAcik = tab==='istisnalar' && !!alt;
   document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active', b.dataset.tab===tab));
   render();
   window.scrollTo(0, 0);
@@ -2983,7 +3207,12 @@ function render(){
   document.getElementById('sidebarKurumAd').textContent = toUpperTr(state.kurum.ad) || 'Nöbet dağıtım programı';
   document.getElementById('sidebarKurumAlt').textContent = toUpperTr(state.kurum.altBaslik) || 'Yönetim paneli';
   const mtAd = document.getElementById('mtKurumAd');
-  if(mtAd) mtAd.textContent = toUpperTr(state.kurum.ad) || 'Nöbet dağıtım programı';
+  if(mtAd){
+    const alt = mobilMi() && currentTab==='ayarlar' && ayarAcik ? AYAR_BASLIK[ayarlarSubTab]
+      : (currentTab==='istisnalar' && istFormAcik ? 'İstisna tanımla' : null);
+    mtAd.textContent = alt || (currentTab==='ozet' ? (toUpperTr(state.kurum.ad) || 'Nöbet dağıtım programı') : SEKME_BASLIK[currentTab]);
+    document.getElementById('mtUst').classList.toggle('ic-sayfa', !!alt);
+  }
   
   const logoImg = document.getElementById('sidebarLogoImg');
   const mtLogoImg = document.getElementById('mtLogoImg');
@@ -3004,10 +3233,12 @@ function render(){
   else if(currentTab==='istatistik') main.innerHTML = renderIstatistik();
   else if(currentTab==='yazdir') main.innerHTML = renderYazdir();
   dugmeSimgeleri(main);
+  mobilBagla(main);
   // Telefonda yana kayan sekmelerde seçili olan görünür kalsın.
   main.querySelectorAll('.subtabs').forEach(t=>{ const b = t.querySelector('.active'); if(b) t.scrollLeft = b.offsetLeft - t.offsetLeft - 40; });
   bindEvents();
   updateCekilisModal();
+  gecmis.esitle();
 }
 
 
@@ -3025,6 +3256,26 @@ function dugmeSimgeleri(kok){
     if(ad && !b.querySelector('.ico')) b.insertAdjacentHTML('afterbegin', icon(ad));
   });
 }
+
+function mobilBagla(main){
+  main.querySelectorAll('[data-kat]').forEach(k=>{
+    const id = k.dataset.kat, kapali = id in katDurum ? katDurum[id] : k.hasAttribute('data-kat-kapali');
+    k.classList.toggle('kapali', kapali);
+    k.querySelector('.subcard-title').addEventListener('click', ()=>{ if(mobilMi()) katDurum[id] = k.classList.toggle('kapali'); });
+  });
+  if(mobilMi()) main.querySelectorAll('.help-box:not(.warn)').forEach(h=>{
+    if(h.textContent.trim().length < 160) return;
+    const d = document.createElement('details'); d.className = 'bilgi';
+    d.innerHTML = '<summary>Nasıl çalışır?</summary>';
+    h.replaceWith(d); d.appendChild(h);
+  });
+  main.querySelectorAll('[data-mob-ay]').forEach(b=>b.onclick=()=>{ mobilAy[dagitimGrup] = Number(b.dataset.mobAy); mobilYenile(); });
+  main.querySelectorAll('[data-mob-gun]').forEach(b=>b.onclick=()=>{ mobilGun = Number(b.dataset.mobGun); mobilYenile(); });
+  const serit = main.querySelector('.ay-serit .active'); if(serit) serit.parentElement.scrollLeft = serit.offsetLeft - 60;
+  main.querySelectorAll('.gun-tablo').forEach(t=>kaydirBagla(t, y=>{ if(!mobilMi()) return; mobilGun = (mobilGunSirasi() + y + 5) % 5; mobilYenile(); }));
+  const ac = document.getElementById('istFormAc'); if(ac) ac.onclick = ()=>istForm(true);
+}
+function mobilYenile(){ const y = window.scrollY; render(); window.scrollTo(0, y); }
 
 function renderOzet(){
   const ogrOku = grup => id => manuelMi(id) ? esc(manuelAdOku(id)) : esc((state.ogretmenler[grup].find(o=>o.id===id)||{}).ad || '');
@@ -3088,7 +3339,7 @@ function updateCekilisModal(){
 
 function renderAyarlar(){
   return `
-  <div class="card">
+  <div class="card ayar-kart ${ayarAcik?'acik':''}">
     <h2>${icon('ayarlar')}Program ve kurum ayarları</h2>
     <p class="desc">Kurum kimliği, öğretmen kadrosu, nöbet yerleri, tarih aralıkları ve veri yedekleme ayarlarını yapılandırın.</p>
     <div class="card-divider"></div>
@@ -3100,7 +3351,7 @@ function renderAyarlar(){
       <button data-act="ayarlarSubTab" data-sub="yedek" class="${ayarlarSubTab==='yedek'?'active':''}">${icon('kaydet')}Veri yedekle / yükle</button>
       <button data-act="ayarlarSubTab" data-sub="guvenlik" class="${ayarlarSubTab==='guvenlik'?'active':''}">${icon('istisna')}Yönetici şifresi</button>
     </div>
-    ${renderAyarlarSubContent()}
+    <div class="ayar-icerik">${renderAyarlarSubContent()}</div>
   </div>
   `;
 }
@@ -3114,7 +3365,7 @@ function renderAyarlarSubContent(){
       <p>Bu bilgiler, oluşturduğunuz nöbet çizelgesinin başlığında, imza bölümünde ve alt notlarında otomatik olarak kullanılır.</p>
     </div>
 
-    <div class="subcard">
+    <div class="subcard" data-kat="kimlik">
       <div class="subcard-title">Kurum kimliği</div>
       <div class="field-grid">
         <div class="field f-full">
@@ -3142,7 +3393,7 @@ function renderAyarlarSubContent(){
       </div>
     </div>
 
-    <div class="subcard">
+    <div class="subcard" data-kat="onay" data-kat-kapali>
       <div class="subcard-title">Onay bilgileri</div>
       <div class="field-grid">
         <div class="field">
@@ -3160,7 +3411,7 @@ function renderAyarlarSubContent(){
       </div>
     </div>
 
-    <div class="subcard">
+    <div class="subcard" data-kat="notlar" data-kat-kapali>
       <div class="subcard-title">Çizelge notları</div>
       <div class="field f-full">
         <label>Çıktının altında numaralı liste olarak görünür (her satır ayrı bir madde olur)</label>
@@ -3202,7 +3453,7 @@ function renderAyarlarSubContent(){
       <p>Öğretmenlerin nöbet tutacağı yerleri (kat, bahçe, kapı vb.) ve her yer için aynı gün kaç öğretmene ihtiyaç duyulduğunu tanımlayın.</p>
     </div>
 
-    <div class="subcard">
+    <div class="subcard" data-kat="yerekle" data-kat-kapali>
       <div class="subcard-title">Yeni yer ekle</div>
       <div class="field-grid">
         <div class="field f-span2">
@@ -3219,10 +3470,10 @@ function renderAyarlarSubContent(){
       </div>
     </div>
 
-    <div class="subcard">
+    <div class="subcard" data-kat="yerler">
       <div class="subcard-title">Tanımlı yerler <span class="count">${y.length} yer</span></div>
       <div class="table-scroll">
-      <table class="data">
+      <table class="data mobil-liste yer-tablo">
         <tr><th>Nöbet yeri adı</th><th>Aynı gün gerekli öğretmen sayısı</th><th>Erişim</th><th>İşlem</th></tr>
         ${yerRows}
       </table>
@@ -3249,7 +3500,7 @@ function renderAyarlarSubContent(){
     <div class="subtabs">
       <button data-act="ogrGrup" data-grup="sabah" class="${dagitimGrupAyarlar==='sabah'?'active':''}">${icon('sabah')}Sabahçı <span class="rozet">${state.ogretmenler.sabah.length}</span></button>
       <button data-act="ogrGrup" data-grup="oglen" class="${dagitimGrupAyarlar==='oglen'?'active':''}">${icon('oglen')}Öğlenci <span class="rozet">${state.ogretmenler.oglen.length}</span></button>
-      <button data-act="ogrGrup" data-grup="mudur" class="${dagitimGrupAyarlar==='mudur'?'active':''}">${icon('kisi')}Müdür yardımcıları <span class='rozet'>${(state.mudurYardimcilari||[]).length}</span></button>
+      <button data-act="ogrGrup" data-grup="mudur" class="${dagitimGrupAyarlar==='mudur'?'active':''}">${icon('kisi')}Müdür yrd. <span class='rozet'>${(state.mudurYardimcilari||[]).length}</span></button>
     </div>
     ${dagitimGrupAyarlar==='mudur' ? renderMudurYardimcilari() : renderOgretmenGrup(dagitimGrupAyarlar)}
     `;
@@ -3317,7 +3568,7 @@ function renderAyarlarSubContent(){
       </div>
     </div>
 
-    <div class="subcard">
+    <div class="subcard" data-kat="tarihler">
       <div class="subcard-title">Dönem tarih aralıkları <span class="count">Çizelge başlığında yazacak tarihler</span></div>
       <div class="help-box" style="margin-bottom:12px;margin-top:0;">
         Her dönemin başlangıç tarihi, bir önceki dönemin bitiş tarihinden sonraki bir tarih olmalıdır.
@@ -3340,7 +3591,7 @@ function renderAyarlarSubContent(){
       <p>Tüm program verileriniz (kurum bilgileri, yerler, öğretmenler, istisnalar ve geçmiş dağıtımlar) artık çevrimiçi olarak (Firebase üzerinde) saklanır; yönetici hesabıyla her cihazdan aynı veriye ulaşılır. Yine de düzenli olarak yedek almanız önerilir.</p>
     </div>
 
-    <div class="subcard">
+    <div class="subcard" data-kat="yedekal">
       <div class="subcard-title">Yedek al</div>
       <p style="font-size:12px;color:var(--muted);text-transform:none;margin:0 0 12px;">
         Tüm verilerinizi tek bir .json dosyası olarak indirin. Bu dosyayı güvenli bir yerde saklayın.
@@ -3350,7 +3601,7 @@ function renderAyarlarSubContent(){
       </div>
     </div>
 
-    <div class="subcard">
+    <div class="subcard" data-kat="geriyukle" data-kat-kapali>
       <div class="subcard-title">Yedekten geri yükle</div>
       <div class="field f-full">
         <label>Yedek dosyası seç (.json)</label>
@@ -3364,7 +3615,7 @@ function renderAyarlarSubContent(){
       Mevcut verileriniz önemliyse önce onları da yedekleyin.
     </div>
 
-    <div class="subcard" style="border-color:var(--danger);">
+    <div class="subcard" data-kat="sifirla" data-kat-kapali style="border-color:var(--danger);">
       <div class="subcard-title" style="color:var(--danger);">Sıfırla ve yeniden kur</div>
       <p style="font-size:12px;color:var(--muted);text-transform:none;margin:0 0 12px;">
         Yalnızca <strong>kurum bilgileri</strong> (okul adı, alt başlık, notlar, düzenleyen/onaylayan) korunur.
@@ -3418,7 +3669,7 @@ function renderMudurYardimcilari(){
   const list = state.mudurYardimcilari || [];
   const rows = list.length ? list.map(m=>`<span class="pill rm" data-act="delMudurYrd" data-id="${m.id}">${esc(m.ad)}</span>`).join('') : `<div class="empty">Henüz müdür yardımcısı eklenmedi.</div>`;
   return `
-    <div class="subcard">
+    <div class="subcard" data-kat="myekle" data-kat-kapali>
       <div class="subcard-title">Müdür yardımcısı ekle</div>
       <div class="field f-full">
         <label>İsimleri buraya yapıştırın (her satıra bir isim)</label>
@@ -3445,7 +3696,7 @@ function renderOgretmenGrup(grup){
   const list = state.ogretmenler[grup];
   const rows = list.length ? list.map(o=>`<span class="pill rm" data-act="delOgretmen" data-grup="${grup}" data-id="${o.id}">${esc(o.ad)}</span>`).join('') : `<div class="empty">Bu grupta henüz öğretmen yok.</div>`;
   return `
-    <div class="subcard">
+    <div class="subcard" data-kat="ogrekle" data-kat-kapali>
       <div class="subcard-title">Öğretmen ekle</div>
       <div class="field f-full">
         <label>İsimleri buraya yapıştırın (her satıra bir isim)</label>
@@ -3567,12 +3818,12 @@ function renderIstisnaTabloIcerik(grup){
   if(!rows){
     const hicYok = !state.istisnalar.some(i=>i.grup===grup);
     const msg = hicYok ? 'Bu grup için istisna tanımlanmadı.' : 'Arama/filtreye uyan istisna bulunamadı.';
-    return `<div class="table-scroll"><table class="data" style="margin-top:14px;">
+    return `<div class="table-scroll"><table class="data mobil-liste istisna-tablo" style="margin-top:14px;">
       <tr><th>Öğretmen</th><th>Tür</th><th>Yer / gün kısıtı</th><th>İşlem</th></tr>
       <tr><td colspan="4" class="empty">${msg}</td></tr>
     </table></div>`;
   }
-  return `<div class="table-scroll"><table class="data" style="margin-top:14px;">
+  return `<div class="table-scroll"><table class="data mobil-liste istisna-tablo" style="margin-top:14px;">
     <tr><th>Öğretmen</th><th>Tür</th><th>Yer / gün kısıtı</th><th>İşlem</th></tr>
     ${rows}
   </table></div>`;
@@ -3606,6 +3857,7 @@ function bindIstisnaRowEvents(){
 // yerini alır" şeklinde çalıştığından, formu doldurup EKLE'ye basmak fiilen
 // GÜNCELLEME işlevi görür.
 function istisnaDuzenleForma(id){
+  if(mobilMi() && !istFormAcik) istForm(true);
   const it = state.istisnalar.find(x=>x.id===id);
   if(!it) return;
   istisnaDuzenlenenId = id;
@@ -3660,7 +3912,7 @@ function renderIstisnalar(){
   ).join('');
 
   return `
-  <div class="card" id="istisnaFormCard">
+  <div class="card ${istFormAcik?'form-acik':''}" id="istisnaFormCard">
     <h2>${icon('istisna')}İstisna kişiler ve kısıtlamalar <span style="color:var(--muted);font-weight:700;font-size:15px;">(<span id="istisnaSayacEtiket">${toplamSayi}</span>)</span></h2>
     <p class="desc">Belirli öğretmenler için yer veya gün kısıtlamaları tanımlayın.</p>
     <div class="card-divider"></div>
@@ -3670,8 +3922,9 @@ function renderIstisnalar(){
       <button data-act="istGrup" data-grup="oglen" class="${grup==='oglen'?'active':''}">${icon('oglen')}Öğlenci <span class="rozet">${state.ogretmenler.oglen.length}</span></button>
     </div>
 
-    <div class="subcard">
-      <div class="subcard-title">Yeni istisna tanımla</div>
+    <button type="button" class="btn gold yalniz-mobil ist-ac" id="istFormAc">${icon('ekle')}Yeni istisna ekle</button>
+    <div class="subcard ist-form">
+      <div class="subcard-title yalniz-genis">Yeni istisna tanımla</div>
       <div class="row">
         <div class="field" style="min-width:220px;">
           <label>Öğretmen</label>
@@ -3719,8 +3972,8 @@ function renderIstisnalar(){
       <div class="action-bar" style="margin-top:16px;"><button class="btn gold" data-act="addIstisna">${icon('ekle')}İstisnayı ekle</button></div>
     </div>
 
-    <div class="subcard" style="margin-bottom:0;">
-      <div class="subcard-title">Mevcut istisnalar <span class="count">${toplamSayi} kayıt</span></div>
+    <div class="subcard ist-liste" style="margin-bottom:0;">
+      <div class="subcard-title yalniz-genis">Mevcut istisnalar <span class="count">${toplamSayi} kayıt</span></div>
       <div class="row" style="align-items:flex-end;">
         <div class="field" style="width:280px;max-width:100%;flex:0 0 auto;">
           <label>Öğretmen adına göre ara</label>
@@ -3779,7 +4032,7 @@ function renderDagitim(){
       <button data-act="dagGrup" data-grup="oglen" class="${grup==='oglen'?'active':''}" ${cekilisAktif?'disabled':''}>${icon('oglen')}Öğlenci <span class="rozet">${state.ogretmenler.oglen.length}</span></button>
     </div>
 
-    <div class="stat-mini-row">
+    <div class="stat-mini-row yalniz-genis">
       <div class="stat-mini">
         <span class="ico">${icon('ogretmenler')}</span>
         <div><div class="stat-mini-num">${state.ogretmenler[grup].length}</div><div class="stat-mini-label">Öğretmen</div></div>
@@ -3798,13 +4051,13 @@ function renderDagitim(){
       </div>
     </div>
 
-    <div class="row" style="margin:18px 0 16px;gap:12px;">
+    <div class="row dagitim-eylem" style="margin:18px 0 16px;gap:12px;">
       <button class="btn gold" data-act="generate" style="padding:11px 22px;font-size:13px;" ${cekilisAktif?'disabled':''}>${icon('cekilis')}${buGrubunCekilisi ? 'Çekiliş devam ediyor...' : 'Dağıtımı oluştur (çekiliş)'}</button>
-      <button class="btn danger" data-act="resetDagitimGrup" data-grup="${grup}" style="padding:11px 18px;font-size:13px;" ${cekilisAktif?'disabled':''}>${icon('sifirla')}Bu grubun dağıtımını sıfırla</button>
+      <button class="btn danger" data-act="resetDagitimGrup" data-grup="${grup}" style="padding:11px 18px;font-size:13px;" ${cekilisAktif?'disabled':''}>${icon('sifirla')}Dağıtımı sıfırla</button>
     </div>
 
-    <div class="subcard" style="margin-bottom:0;">
-      <div class="subcard-title">Kaydedilen dönemler <span class="count">(yer açmak için silinebilir)</span></div>
+    <div class="subcard" data-kat="donemler" data-kat-kapali style="margin-bottom:0;">
+      <div class="subcard-title"><span class="yalniz-mobil">Kayıtlı dönemler ve istisnalar</span><span class="yalniz-genis">Kaydedilen dönemler</span> <span class="count">(yer açmak için silinebilir)</span></div>
       <div style="display:flex;flex-wrap:wrap;gap:6px;">${gecmis}</div>
       <div class="subcard-title" style="margin-top:16px;">Tanımlı istisnalar (${grupIstisnalari.length})</div>
       <div style="display:flex;flex-wrap:wrap;gap:6px;">${istisnaEtiketleri || '<span class="empty">Yok</span>'}</div>
@@ -3820,12 +4073,14 @@ function renderDagitim(){
 // okunur şekilde gösteren yardımcı fonksiyon. "KAYDET VE YAYINLA" butonu
 // yok — bu veri zaten kayıtlı ve yayınlanmış.
 function renderSavedResult(batch, grup, batchIdx){
+  mobilAktifAy = mobilAySirasi(batch.aylar, grup);
   const aylarHtml = batch.aylar.map((ay, idx)=>renderAyTablosu(ay, grup, idx + 1, {editable:true, batchIdx})).join('');
   return `
-  <div class="card">
+  <div class="card yalniz-genis">
     <h2>${icon('istatistik')}Kayıtlı dağıtım <span style="color:var(--muted);font-weight:700;font-size:13px;">Son kaydedilen dönem</span></h2>
     <p class="small-muted">Bu dağıtım daha önce kaydedilip yayınlandı. Yeni bir çekiliş yapmak için yukarıdaki "Dağıtımı oluştur (çekiliş)" butonunu kullanabilirsiniz.</p>
   </div>
+  ${mobilSeritler(batch.aylar, grup)}
   ${aylarHtml}
   `;
 }
@@ -3839,6 +4094,7 @@ function renderGenResult(res, grup){
         ? ('Toplam nöbet kapasitesi (' + res.slotCount + ') öğretmen sayısından (' + res.teacherCount + ') fazla; bazı nöbet slotları boş kalabilir.')
         : 'Öğretmen sayısı ile nöbet kapasitesi tam örteşiyor.');
 
+  mobilAktifAy = mobilAySirasi(res.aylar, grup);
   const aylarHtml = res.aylar.map((ay, idx)=>renderAyTablosu(ay, grup, idx + 1)).join('');
 
   return `
@@ -3852,6 +4108,7 @@ function renderGenResult(res, grup){
     ${res.cakismalar.length ? `<ul>${res.cakismalar.map(c=>`<li style="font-size:12.5px;color:var(--danger);">${esc(c)}</li>`).join('')}</ul>` : ''}
     <div class="action-bar" style="margin-top:14px;"><button class="btn gold" data-act="saveDagitim" data-grup="${grup}">${icon('kaydet')}Bu dağıtımı kaydet ve yayınla</button></div>
   </div>
+  ${mobilSeritler(res.aylar, grup)}
   ${aylarHtml}
   `;
 }
@@ -3991,6 +4248,32 @@ function renderHucre(ids, grup){
 }
 
 
+// Telefonda dağıtım tek ay ve tek gün olarak gösterilir; bu iki şerit seçimi yapar.
+function mobilAySirasi(aylar, grup){
+  if(mobilAy[grup]!=null && mobilAy[grup] < aylar.length) return mobilAy[grup];
+  const iso = isoGun(new Date()), i = aylar.findIndex(a=>(a.bitisTarihi||'') >= iso);
+  return i<0 ? 0 : i;
+}
+function mobilGunSirasi(){
+  if(mobilGun==null){ const g = new Date().getDay(); mobilGun = (g>=1 && g<=5) ? g-1 : 0; }
+  return mobilGun;
+}
+let mobilAktifAy = 0;
+function mobilSeritler(aylar, grup){
+  return `<div class="ay-serit yalniz-mobil">${aylar.map((a,i)=>`<button type="button" data-mob-ay="${i}" class="${i===mobilAktifAy?'active':''}">${ayAd(a.ayEtiket)}</button>`).join('')}</div>
+  <div class="gun-dugme gun-serit">${GUNLER.map((g,i)=>`<button type="button" data-mob-gun="${i}" class="${i===mobilGunSirasi()?'active':''}">${gunKisa(g)}</button>`).join('')}</div>`;
+}
+// Yatay kaydırma hareketi: fn(+1) ileri, fn(-1) geri.
+function kaydirBagla(el, fn){
+  if(!el) return;
+  let x = 0, y = 0;
+  el.addEventListener('touchstart', e=>{ x = e.touches[0].clientX; y = e.touches[0].clientY; }, {passive:true});
+  el.addEventListener('touchend', e=>{
+    const dx = e.changedTouches[0].clientX - x, dy = e.changedTouches[0].clientY - y;
+    if(Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)*2) fn(dx < 0 ? 1 : -1);
+  }, {passive:true});
+}
+
 function renderAyTablosu(ay, grup, siraNo, ctx){
   const editable = !!(ctx && ctx.editable);
   const batchIdx = ctx ? ctx.batchIdx : null;
@@ -4029,11 +4312,12 @@ function renderAyTablosu(ay, grup, siraNo, ctx){
     : '';
 
   return `
-  <div class="card">
+  <div class="card ay-kart ${ayIdx===mobilAktifAy?'secili':''}">
     <h2>${ayAd(ay.ayEtiket)} programı (${tarihEtiketi}) — ${GRUP_ETIKET[grup]}</h2>
     ${izinNotu}
-    ${editable ? '<p class="small-muted" style="margin:4px 0 10px;">Bir hücreye tıklayarak ismi değiştirebilir veya elle ad ekleyebilirsiniz (örneğin hasta öğretmen yerine). En alttaki satırdan nöbetçi müdür yardımcısı yerleştirebilirsiniz. Değişiklik hemen kaydedilir ve öğretmen ekranına yayınlanır.</p>' : '<p class="small-muted" style="margin:4px 0 10px;">Nöbetçi müdür yardımcılarını, dağıtımı kaydettikten sonra en alttaki satıra tıklayarak yerleştirebilirsiniz.</p>'}
-    <div class="table-scroll">
+    ${editable ? '<p class="small-muted yalniz-genis" style="margin:4px 0 10px;">Bir hücreye tıklayarak ismi değiştirebilir veya elle ad ekleyebilirsiniz (örneğin hasta öğretmen yerine). En alttaki satırdan nöbetçi müdür yardımcısı yerleştirebilirsiniz. Değişiklik hemen kaydedilir ve öğretmen ekranına yayınlanır.</p>' : '<p class="small-muted yalniz-genis" style="margin:4px 0 10px;">Nöbetçi müdür yardımcılarını, dağıtımı kaydettikten sonra en alttaki satıra tıklayarak yerleştirebilirsiniz.</p>'}
+    ${editable ? '<p class="small-muted yalniz-mobil" style="margin:0;">Değiştirmek için isme dokunun.</p>' : ''}
+    <div class="table-scroll gun-tablo" data-gun="${mobilGunSirasi()}">
     <table class="data">
       <tr><th>Nöbet yeri</th>${GUNLER.map(g=>`<th>${gunAd(g)}</th>`).join('')}</tr>
       ${rows}
@@ -4167,12 +4451,12 @@ function renderIstatistik(){
       <h2 style="margin:0;">${icon('istatistik')}Nöbet dağıtım istatistikleri</h2>
       <button class="btn success" data-act="exportExcel">Excel'e aktar</button>
     </div>
-    <p class="desc kalsin">Kaydedilen ${uniqueAylar.length} dönem bazında öğretmenlerin toplam nöbet, gün ve yer dağılımları. <span style="color:var(--danger);font-weight:700;">Kırmızı</span> = ortalamanın belirgin üzerinde, <span style="color:var(--gold);font-weight:700;">Altın</span> = ortalamanın belirgin altında.</p>
+    <p class="desc yalniz-genis">Kaydedilen ${uniqueAylar.length} dönem bazında öğretmenlerin toplam nöbet, gün ve yer dağılımları. <span style="color:var(--danger);font-weight:700;">Kırmızı</span> = ortalamanın belirgin üzerinde, <span style="color:var(--gold);font-weight:700;">Altın</span> = ortalamanın belirgin altında.</p>
     <div class="subtabs">
       <button data-act="istatistikGrup" data-grup="sabah" class="${grup==='sabah'?'active':''}">${icon('sabah')}Sabahçı <span class="rozet">${state.ogretmenler.sabah.length}</span></button>
       <button data-act="istatistikGrup" data-grup="oglen" class="${grup==='oglen'?'active':''}">${icon('oglen')}Öğlenci <span class="rozet">${state.ogretmenler.oglen.length}</span></button>
     </div>
-    <p class="desc mobile-cards" style="margin-top:10px;">İsimlerin üzerine dokunarak gün ve yer dağılımını görebilirsiniz.</p>
+    <p class="desc yalniz-genis" style="margin-top:10px;">İsimlerin üzerine dokunarak gün ve yer dağılımını görebilirsiniz.</p>
     <div class="mobile-cards" style="margin-top:8px;">${rowsMobile}</div>
     <div class="desktop-table table-scroll">
     <table class="data">
@@ -4346,6 +4630,21 @@ function exportToExcel(){
 }
 
 
+// Telefonda önizleme ilk sayfayla sınırlıdır; çıktı her zaman tüm sayfaları içerir.
+let onizlemeAcik = false;
+function onizlemeDugmesi(sayfa){
+  return sayfa > 1 ? `<button type="button" class="btn outline onizleme-dugme no-print" data-onizleme>${onizlemeAcik ? 'Yalnızca ilk sayfayı göster' : 'Tüm sayfaları göster (' + sayfa + ')'}</button>` : '';
+}
+document.addEventListener('click', e=>{
+  const b = e.target.closest('[data-onizleme]'); if(!b) return;
+  onizlemeAcik = !onizlemeAcik;
+  const o = document.querySelector('.onizleme'); if(o) o.classList.toggle('acik', onizlemeAcik);
+  b.textContent = onizlemeAcik ? 'Yalnızca ilk sayfayı göster' : 'Tüm sayfaları göster';
+});
+function onizlemeOlcegi(){ document.documentElement.style.setProperty('--onizleme-olcek', Math.min(1, (window.innerWidth - 20) / 1000).toFixed(4)); }
+window.addEventListener('resize', onizlemeOlcegi);
+onizlemeOlcegi();
+
 function renderYazdir(){
   const grup = yazdirGrup;
   const aylar = allMonthsFor(grup);
@@ -4441,7 +4740,7 @@ function renderYazdir(){
       <button data-act="yazGrup" data-grup="sabah" class="${grup==='sabah'?'active':''}">${icon('sabah')}Sabahçı <span class="rozet">${state.ogretmenler.sabah.length}</span></button>
       <button data-act="yazGrup" data-grup="oglen" class="${grup==='oglen'?'active':''}">${icon('oglen')}Öğlenci <span class="rozet">${state.ogretmenler.oglen.length}</span></button>
     </div>
-    <div class="row" style="align-items:flex-end;gap:12px;">
+    <div class="row yaz-filtre" style="align-items:flex-end;gap:12px;">
       <div class="field" style="min-width:180px;"><label>Dönem / ay seçin</label><select id="filtAy">${ayOptions}</select></div>
       <div class="field" style="min-width:150px;"><label>Nöbet yeri</label><select id="filtYer">${yerOptions}</select></div>
       <div class="field" style="min-width:180px;"><label>Öğretmen</label><select id="filtOgr">${ogrOptions}</select></div>
@@ -4449,9 +4748,10 @@ function renderYazdir(){
     </div>
   </div>
 
-  <div id="printArea">
+  <div class="onizleme ${onizlemeAcik?'acik':''}"><div id="printArea">
     ${scheduleCardsHtml}
-  </div>
+  </div></div>
+  ${onizlemeDugmesi(secilenAylar.length)}
   `;
 }
 
@@ -4474,8 +4774,7 @@ function renderYazdir(){
 function bindEvents(){
   document.querySelectorAll('#main [data-git]').forEach(b=>b.onclick=()=>{
     const [sekme, alt] = b.dataset.git.split(':');
-    if(sekme === 'ayarlar' && alt) ayarlarSubTab = alt;
-    switchTab(sekme);
+    switchTab(sekme, alt);
     if(alt === 'izinde'){
       const tip = document.getElementById('istTip');
       if(tip){ tip.value = 'izinde'; tip.dispatchEvent(new Event('change')); }
@@ -4485,7 +4784,7 @@ function bindEvents(){
   function q(sel){ return main.querySelector(sel); }
   function qa(sel){ return Array.from(main.querySelectorAll(sel)); }
 
-  qa('[data-act=ayarlarSubTab]').forEach(b=>b.onclick=()=>{ ayarlarSubTab=b.dataset.sub; render(); });
+  qa('[data-act=ayarlarSubTab]').forEach(b=>b.onclick=()=>ayarAc(b.dataset.sub));
 
   const fileInputLive = document.getElementById('kurumLogoFile');
   if(fileInputLive) fileInputLive.onchange = ()=>{
@@ -4845,6 +5144,7 @@ function bindEvents(){
     }
     state.istisnalar.push({id:uid(), grup:istisnaGrup, ogretmenId, tip, yerIdler: (tip==='muaf'||tip==='birlikte'||tip==='izinde')?[]:yerIdler, gunTipi, gunler, partnerIds: tip==='birlikte' ? partnerIds : [], izinBaslangic, izinBitis});
     istisnaDuzenlenenId = null;
+    istFormAcik = false;
     saveState(); render();
   };
 
@@ -5004,7 +5304,8 @@ let aktifAyIdx = 0;
 let ayIdxGrup = null;
 let filtreYer = '';
 let filtreOgretmen = '';
-let gorunum = 'program'; // 'program' | 'istatistik' | 'yazdir'
+let filtreAcik = false;   // telefonda filtre kutuları açık mı
+let gorunum = 'bugun'; // 'bugun' (telefonda özet; geniş ekranda program ile aynı) | 'program' | 'istatistik' | 'yazdir'
 let istatistikArama = '';
 let seciliGun = null;     // telefonda seçili gün; null: bugün ya da sıradaki nöbet günü
 
@@ -5373,10 +5674,10 @@ function renderYazdirIcerik(grup){
     <button class="btn-print" id="btnYazdirBas">${icon('yazdir')}Yazdır veya PDF al</button>
     <button class="btn-jpg" id="btnJpgIndir">${icon('resim')}JPG indir</button>
   </div>
-  <div class="yazdir-preview-wrap" id="tmPrintArea">
+  <div class="yazdir-preview-wrap onizleme ${onizlemeAcik?'acik':''}" id="tmPrintArea">
     <div class="yazdir-preview-hint no-print">Önizleme — çıktı yatay (A4) sayfa olarak alınacaktır</div>
     ${scheduleCardsHtml}
-  </div>`;
+  </div>${onizlemeDugmesi(secilenAylar.length)}`;
 }
 
 // Yazdırma önizleme sayfalarını (sabit 1000px genişlikteki .yazdir-page) ekran
@@ -5413,6 +5714,8 @@ async function indirJPG(){
   btn.textContent = 'Hazırlanıyor…';
 
   const sayfalar = Array.from(document.querySelectorAll('.yazdir-page'));
+  const onizleme = document.getElementById('tmPrintArea');
+  onizleme.classList.add('acik'); // kırpılmış önizleme görsele yansımasın
   try{
     for(let i=0; i<sayfalar.length; i++){
       const page = sayfalar[i];
@@ -5447,6 +5750,7 @@ async function indirJPG(){
   } catch(e){
     alert('Görsel oluşturulurken bir sorun oluştu: ' + e.message);
   } finally {
+    onizleme.classList.toggle('acik', onizlemeAcik);
     btn.disabled = false;
     btn.innerHTML = eskiMetin;
   }
@@ -5458,21 +5762,22 @@ function girisliMesajGoster(metin){
   ortakBagla();
 }
 
-const GORUNUMLER = [['program','dagitim','Program'], ['istatistik','istatistik','İstatistik'], ['yazdir','yazdir','Yazdır']];
+const GORUNUMLER = [['bugun','ozet','Bugün'], ['program','dagitim','Program'], ['istatistik','istatistik','İstatistik'], ['yazdir','yazdir','Yazdır']];
 function gorunumDugmeleri(){
   return GORUNUMLER.map(([id, simge, ad])=>`<button type="button" data-view="${id}" class="${gorunum===id?'active':''}">${icon(simge)}<span>${ad}</span></button>`).join('');
 }
 function ustCubuk(){
+  const menu = gorunumDugmeleri().replace('<span>Bugün</span>', '<span>Program</span>').replace('data-view="bugun" class=""', `data-view="bugun" class="${gorunum==='program'?'active':''}"`);
   const kurum = (veri && veri.kurum) || {};
   const programVar = !!(veri && veri.dagitimlar);
   return `<header class="tm-ust no-print"><div class="tm-ust-ic">
       ${kurum.logo ? `<img src="${esc(kurum.logo)}" alt="">` : ''}
       <div class="metin"><div class="ad">${esc(kurum.ad || 'Nöbet çizelgesi')}</div><div class="alt">${esc(kurum.altBaslik || '')}</div></div>
-      ${programVar ? `<div class="tm-menu">${gorunumDugmeleri()}</div>` : ''}
+      ${programVar ? `<div class="tm-menu">${menu}</div>` : ''}
       <button class="ikon-btn" type="button" data-tema-ac aria-label="Tema seç" title="Tema seç">${icon('tema')}</button>
       <button class="giris" id="btnGirisYap" type="button" aria-label="Yönetici girişi" title="Yönetici girişi">${icon('kilit')}<span>Giriş yap</span></button>
     </div></header>
-    ${programVar ? `<div class="tm-alt no-print">${gorunumDugmeleri()}<button type="button" id="altSakir">${icon('sohbet')}<span>Şakir'e sor</span></button></div>` : ''}`;
+    ${programVar ? `<div class="tm-alt no-print">${gorunumDugmeleri()}<button type="button" id="altSakir">${icon('sohbet')}<span>Şakir</span></button></div>` : ''}`;
 }
 function grupSatiri(){
   return `<div class="tm-satir no-print">
@@ -5490,6 +5795,7 @@ function grupSec(grup){
   render();
 }
 function ortakBagla(){
+  gecmis.esitle();
   const app = document.getElementById('app');
   app.querySelectorAll('[data-grup]').forEach(b=>b.onclick=()=>grupSec(b.dataset.grup));
   app.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{ gorunum=b.dataset.view; render(); window.scrollTo(0,0); });
@@ -5563,12 +5869,13 @@ function render(){
   } else {
     const ay = aylar[aktifAyIdx];
     govde = `<section class="tm-blok">
-      <div class="tm-arac">
+      <div class="tm-arac ${filtreAcik?'filtre-acik':''}">
         <div class="tm-ay">
           <button type="button" class="ikon-btn" data-ay-git="-1" aria-label="Önceki ay" ${aktifAyIdx<=0?'disabled':''}>${icon('geri')}</button>
           <div class="ay-ad"><b>${esc(ayAd(ay.ayEtiket))} ${esc((ay.ay||'').slice(0,4))}</b><span>${formatDateTR(ay.baslangicTarihi)} – ${formatDateTR(ay.bitisTarihi)}</span></div>
           <button type="button" class="ikon-btn" data-ay-git="1" aria-label="Sonraki ay" ${aktifAyIdx>=aylar.length-1?'disabled':''}>${icon('ileri')}</button>
         </div>
+        <button type="button" class="ikon-btn filtre-dugme ${(filtreYer||filtreOgretmen)?'dolu':''}" id="btnFiltreAc" aria-label="Filtrele" aria-expanded="${filtreAcik}">${icon('filtre')}</button>
         <div class="bosluk"></div>
         <div class="field"><label for="filtreOgretmenSel">Öğretmen</label>
           <select id="filtreOgretmenSel"><option value="">Tümü</option>
@@ -5584,7 +5891,7 @@ function render(){
     </section>`;
   }
 
-  app.innerHTML = `${ustCubuk()}<div class="ic">${grupSatiri()}${kartlar}${govde}</div>`;
+  app.innerHTML = `${ustCubuk()}<div class="ic g-${gorunum}">${grupSatiri()}${kartlar}${govde}<p class="tm-yayin-alt">Son yayın: ${formatTarih(veri.yayinTarihi)}</p></div>`;
   ortakBagla();
 
   const bagla = (id, olay, fn) => { const el = document.getElementById(id); if(el) el[olay] = ()=>fn(el); };
@@ -5593,6 +5900,11 @@ function render(){
   bagla('btnFiltreTemizle', 'onclick', ()=>{ filtreYer=''; filtreOgretmen=''; render(); });
   bagla('benSec', 'onchange', el=>{ if(el.value){ const i = el.value.indexOf(':'); benKaydet({grup:el.value.slice(0,i), id:el.value.slice(i+1)}); } });
   bagla('benDegistir', 'onclick', ()=>benKaydet(null));
+  bagla('btnFiltreAc', 'onclick', ()=>{ filtreAcik = !filtreAcik; render(); });
+  kaydirBagla(app.querySelector('.gun-gorunum'), y=>{
+    const el = app.querySelector('[data-gun].active');
+    seciliGun = GUNLER[(GUNLER.indexOf(el.dataset.gun) + y + 5) % 5]; render();
+  });
   app.querySelectorAll('[data-ay-git]').forEach(b=>b.onclick=()=>{ aktifAyIdx += Number(b.dataset.ayGit); seciliGun = null; render(); });
   app.querySelectorAll('[data-gun]').forEach(b=>b.onclick=()=>{ seciliGun = b.dataset.gun; render(); });
 }
@@ -6295,6 +6607,13 @@ if(tmSifreUnuttum) tmSifreUnuttum.onclick = ()=>{
     .catch(err=>tmGirisMesaj(err && err.code === 'auth/user-not-found' ? gonderildi : girisHataMetni(err)));
 };
 
+gecmis.baslat('bugun', ()=>{
+  const g = (!mobilMi() && gorunum==='program') ? 'bugun' : gorunum;
+  return g==='bugun' ? ['bugun'] : ['bugun', g];
+}, y=>{
+  gorunum = y[1] || 'bugun';
+  if(veri){ render(); window.scrollTo(0,0); }
+});
 yukle();
 
 }
@@ -6324,7 +6643,7 @@ function nbTazeYenile(){
   // görmediği YENİ bir adres sanıp sunucudan gerçekten taze bir kopya
   // indirmesini garantiliyoruz.
   const temelUrl = location.href.split('#')[0].split('?')[0];
-  location.href = temelUrl + '?t=' + Date.now();
+  location.replace(temelUrl + '?t=' + Date.now());
 }
 
 function nbCikisYap(){
@@ -6340,6 +6659,72 @@ function nbCikisYap(){
     });
 }
 
+/* ==============================================================
+ * gecmis.js — Telefonun GERİ tuşu
+ * Ekranın bulunduğu yer bir "yol"dur: [ana ekran, sekme, alt sayfa, '#'(açık
+ * pencere)]. Yol her değiştiğinde tarayıcı geçmişi buna eşitlenir. Geri
+ * tuşu sırayla pencereyi kapatır, üst sayfaya ve ana ekrana döner;
+ * uygulamadan yalnızca ana ekranda çıkılır.
+ * ============================================================== */
+function mobilMi(){ return window.matchMedia('(max-width:900px)').matches; }
+const gecmis = {
+  hazir:false, bekle:false, sirada:false, kok:'', yolAl:null, yolUygula:null,
+  // Üstteki önce kapanır: [açık mı, kapat]
+  katmanlar:[
+    [()=>gorunur('temaPencere'), ()=>temaPenceresi(false)],
+    [()=>gorunur('appModal'), ()=>closeModal()],
+    [()=>gorunur('cekilisModal'), ()=>cekilisAnindaBitir()],
+    [()=>gorunur('tmGirisModal'), ()=>document.getElementById('tmGirisKapat').click()],
+    [()=>gorunur('asistanPanel'), ()=>document.getElementById('asistanClose').click()]
+  ],
+  acikKatman(){ return this.katmanlar.find(k=>k[0]()); },
+  yol(){ return this.yolAl().concat(this.acikKatman() ? ['#'] : []); },
+  simdi(){ return (history.state && history.state.y) || [this.kok]; },
+  baslat(kok, yolAl, yolUygula){
+    Object.assign(this, {kok, yolAl, yolUygula});
+    const y = history.state && history.state.y;
+    if(y && y[0] === kok) yolUygula(y.filter(x=>x!=='#')); // sayfa yenilendiyse aynı yerde aç
+    else history.replaceState({y:[kok]}, '');
+    this.hazir = true;
+    const izle = new MutationObserver(()=>this.esitle());
+    ['temaPencere','appModal','cekilisModal','tmGirisModal','asistanPanel'].forEach(id=>{
+      const el = document.getElementById(id);
+      if(el) izle.observe(el, {attributes:true, attributeFilter:['class','style']});
+    });
+  },
+  // Aynı anda gelen değişiklikleri birleştirip geçmişi ekrana eşitler.
+  esitle(){
+    if(!this.hazir || this.sirada) return;
+    this.sirada = true;
+    Promise.resolve().then(()=>{ this.sirada = false; this.uygula(); });
+  },
+  uygula(){
+    if(this.bekle) return;
+    const h = this.yol(), s = this.simdi();
+    if(h.join('/') === s.join('/')) return;
+    if(s.length > h.length){
+      this.bekle = true;
+      history.go(h.length - s.length);
+      setTimeout(()=>{ if(this.bekle){ this.bekle = false; this.esitle(); } }, 600);
+      return;
+    }
+    let ortak = 0; while(ortak < s.length && s[ortak] === h[ortak]) ortak++;
+    if(ortak < s.length) history.replaceState({y:h.slice(0, s.length)}, '');
+    for(let n = s.length + 1; n <= h.length; n++) history.pushState({y:h.slice(0, n)}, '');
+  },
+  geriGeldi(){
+    if(!this.hazir) return;
+    if(this.bekle){ this.bekle = false; this.esitle(); return; } // kendi geri adımımız
+    const y = this.simdi();
+    const k = this.acikKatman();
+    if(k && !y.includes('#')) k[1]();
+    else this.yolUygula(y.filter(x=>x!=='#'));
+    this.esitle();
+  }
+};
+function gorunur(id){ const el = document.getElementById(id); return !!el && (el.classList.contains('asistan-panel') || el.classList.contains('tema-pencere') ? el.classList.contains('acik') : el.style.display !== 'none'); }
+window.addEventListener('popstate', ()=>gecmis.geriGeldi());
+
 function nbBaslat(rol){
   const adminRoot = document.getElementById('adminRoot');
   const teacherRoot = document.getElementById('teacherRoot');
@@ -6350,6 +6735,21 @@ function nbBaslat(rol){
     if(btnCikis) btnCikis.onclick = nbCikisYap;
     const mtCikis = document.getElementById('mtCikisYap');
     if(mtCikis) mtCikis.onclick = nbCikisYap;
+    document.getElementById('mtGeri').onclick = ()=>history.back();
+    gecmis.baslat('ozet', ()=>{
+      const y = ['ozet'];
+      if(currentTab !== 'ozet') y.push(currentTab);
+      if(mobilMi() && currentTab==='ayarlar' && ayarAcik) y.push(ayarlarSubTab);
+      if(mobilMi() && currentTab==='istisnalar' && istFormAcik) y.push('form');
+      return y;
+    }, y=>{
+      if(ilkYonetimYuklemesiTamam && state) switchTab(y[1] || 'ozet', y[2]);
+      else {
+        currentTab = y[1] || 'ozet';
+        ayarAcik = currentTab==='ayarlar' && !!y[2]; if(ayarAcik) ayarlarSubTab = y[2];
+        document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active', b.dataset.tab===currentTab));
+      }
+    });
     loadState();
   } else {
     if(adminRoot) adminRoot.remove();
