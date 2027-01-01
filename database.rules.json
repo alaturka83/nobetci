@@ -1,0 +1,19 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "nobetListesi": {
+      ".read": true,
+      ".write": "auth != null && root.child('yoneticiler').child(auth.uid).val() === true"
+    },
+    "yonetimVerisi": {
+      ".read": "auth != null && root.child('yoneticiler').child(auth.uid).val() === true",
+      ".write": "auth != null && root.child('yoneticiler').child(auth.uid).val() === true"
+    },
+    "yoneticiler": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    }
+  }
+}

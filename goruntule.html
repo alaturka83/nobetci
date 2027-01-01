@@ -12,6 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
 
@@ -150,10 +151,10 @@ main.content{margin-left:var(--sidebar-w);flex:1;padding:32px 34px 64px;max-widt
 .field.grow{flex:1 1 200px;}
 .field label{font-size:var(--fs-xs);color:var(--muted);font-weight:800;letter-spacing:.4px;}
 
-input[type=text],input[type=number],input[type=date],textarea{
+input[type=text],input[type=password],input[type=number],input[type=date],textarea{
   border:1.5px solid var(--line);border-radius:var(--radius-sm);padding:9px 12px;font-size:var(--fs-base);background:#FBFCFD;color:var(--text);width:100%;transition:border-color .12s ease,box-shadow .12s ease,background .12s ease;
 }
-input[type=text]:focus,input[type=number]:focus,input[type=date]:focus,textarea:focus,select:focus{
+input[type=text]:focus,input[type=password]:focus,input[type=number]:focus,input[type=date]:focus,textarea:focus,select:focus{
   border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);outline:none;background:#fff;
 }
 select{
@@ -548,7 +549,7 @@ td.cekilis-cell-flash{background:#FFF6E5 !important;box-shadow:inset 0 0 0 2px v
 .tm-scope .tm-giris-box h3{margin:0 0 6px;font-size:15px;font-weight:800;color:var(--navy);}
 .tm-scope .tm-giris-box p{margin:0 0 14px;font-size:11.5px;color:var(--muted);}
 .tm-scope .tm-giris-kapat{position:absolute;top:10px;right:10px;background:none;border:none;font-size:15px;color:var(--muted);cursor:pointer;}
-.tm-scope #tmGirisSifre{width:100%;border:1.5px solid var(--line);border-radius:9px;padding:11px 12px;font-size:15px;font-family:inherit;margin-bottom:8px;box-sizing:border-box;}
+.tm-scope #tmGirisEposta,.tm-scope #tmGirisSifre{text-transform:none;width:100%;border:1.5px solid var(--line);border-radius:9px;padding:11px 12px;font-size:15px;font-family:inherit;margin-bottom:8px;box-sizing:border-box;}
 .tm-scope .tm-giris-hata{color:#B3261E;font-size:11.5px;font-weight:700;margin-bottom:8px;}
 .tm-scope .tm-giris-gonder{width:100%;border:none;background:var(--navy);color:#fff;font-weight:800;font-size:13px;padding:11px;border-radius:9px;cursor:pointer;}
 
@@ -638,11 +639,13 @@ td.cekilis-cell-flash{background:#FFF6E5 !important;box-shadow:inset 0 0 0 2px v
   <div class="tm-giris-box">
     <button class="tm-giris-kapat" id="tmGirisKapat" aria-label="Kapat">✕</button>
     <h3>YÖNETİCİ GİRİŞİ</h3>
-    <p>Şifreyi bilmiyorsanız görüntüleme modunda devam edebilirsiniz.</p>
+    <p>Yönetici hesabınız yoksa görüntüleme modunda devam edebilirsiniz.</p>
     <form id="tmGirisForm">
-      <input type="password" id="tmGirisSifre" placeholder="Şifre" autofocus>
+      <input type="email" id="tmGirisEposta" placeholder="E-posta" autocomplete="username" required>
+      <input type="password" id="tmGirisSifre" placeholder="Şifre" autocomplete="current-password" required>
       <div id="tmGirisHata" class="tm-giris-hata" style="display:none;">Şifre hatalı, tekrar deneyin.</div>
       <button type="submit" class="tm-giris-gonder">GİRİŞ YAP</button>
+      <button type="button" id="tmSifreUnuttum" style="display:block;margin:12px auto 0;background:none;border:none;color:inherit;text-decoration:underline;cursor:pointer;font-family:inherit;font-size:13px;">Şifremi unuttum</button>
     </form>
   </div>
 </div>
@@ -666,11 +669,19 @@ const firebaseConfig = {
 };
 firebase.initializeApp(firebaseConfig);
 const fbDb = firebase.database();
+const fbAuth = firebase.auth();
 
-// state içindeki güncel dağıtımı, öğretmenlerin göreceği "goruntule.html"
-// sayfasının okuyacağı tek bir düğüme (nobetListesi) yazar.
-function publishSchedule(){
-  const payload = {
+// Yönetici yetkisi sayfada DEĞİL, Firebase kurallarında (database.rules.json)
+// denetlenir. Buradaki kontrol yalnızca hangi ekranın açılacağını belirler.
+// Yetkili hesaplar: yoneticiler/<KULLANICI UID> = true
+function yoneticiMi(user){
+  if(!user) return Promise.resolve(false);
+  return fbDb.ref('yoneticiler/' + user.uid).once('value').then(snap => snap.val() === true);
+}
+
+// Öğretmenlerin göreceği (herkese açık) "nobetListesi" düğümünün içeriği.
+function yayinPaketi(){
+  return JSON.parse(JSON.stringify({
     kurum: {
       ad: state.kurum.ad || '',
       altBaslik: state.kurum.altBaslik || '',
@@ -685,8 +696,22 @@ function publishSchedule(){
     },
     dagitimlar: state.dagitimlar,
     yayinTarihi: new Date().toISOString()
-  };
-  return fbDb.ref('nobetListesi').set(payload);
+  }));
+}
+
+// Önce yönetim verisini kaydeder; YALNIZCA kayıt başarılıysa öğretmen
+// sayfasına yayınlar. Hata uyarılarını kendisi gösterir. İkisi de
+// başarılıysa true döner.
+async function kaydetVeYayinla(secenek){
+  const paket = yayinPaketi();
+  if(!(await saveState(secenek))) return false;
+  try{
+    await fbDb.ref('nobetListesi').set(paket);
+    return true;
+  }catch(err){
+    showAlert('DEĞİŞİKLİK KAYDEDİLDİ, ANCAK ÖĞRETMEN SAYFASINA YAYINLANAMADI: ' + err.message);
+    return false;
+  }
 }
 
 
@@ -948,11 +973,7 @@ function defaultState(){
     ayarlar: { 
       kacAy: 6, 
       ekYer: { sabah: [], oglen: [] },
-      tarihAraliklari: defaultRanges,
-      // Bu şifre girilirse HERHANGİ bir cihazdan/tarayıcıdan yönetici
-      // moduna geçilebilir (bkz. AYARLAR > 6. YÖNETİCİ ŞİFRESİ). İlk
-      // kurulumda mutlaka değiştirilmesi önerilir.
-      yoneticiSifre: '123456'
+      tarihAraliklari: defaultRanges
     },
     istisnalar: [],
     dagitimlar: { sabah: [], oglen: [] }
@@ -977,7 +998,7 @@ function normalizeState(loaded){
     }
   });
   s.ogretmenler = Object.assign({sabah:[],oglen:[]}, s.ogretmenler||{});
-  s.ayarlar = Object.assign({kacAy:6,ekYer:{sabah:[],oglen:[]}, tarihAraliklari:[], yoneticiSifre:d.ayarlar.yoneticiSifre}, s.ayarlar||{});
+  s.ayarlar = Object.assign({kacAy:6,ekYer:{sabah:[],oglen:[]}, tarihAraliklari:[]}, s.ayarlar||{});
   s.ayarlar.ekYer = Object.assign({sabah:[],oglen:[]}, s.ayarlar.ekYer||{});
   // GERİYE DÖNÜK UYUMLULUK: eskiden ekYer tek bir yer id'si (string) olarak
   // saklanıyordu; artık birden çok yer seçilebildiği için diziye taşıyoruz.
@@ -989,7 +1010,8 @@ function normalizeState(loaded){
   if(!s.ayarlar.tarihAraliklari || !s.ayarlar.tarihAraliklari.length){
     s.ayarlar.tarihAraliklari = d.ayarlar.tarihAraliklari;
   }
-  if(!s.ayarlar.yoneticiSifre) s.ayarlar.yoneticiSifre = d.ayarlar.yoneticiSifre;
+  // Eski sürümler yönetici şifresini düz metin olarak burada tutuyordu.
+  delete s.ayarlar.yoneticiSifre;
   s.istisnalar = s.istisnalar || [];
   // GERİYE DÖNÜK UYUMLULUK: eskiden "birlikte" istisnası tek bir partnerId
   // (string) olarak saklanıyordu; artık 2+ kişilik grup desteklendiği için
@@ -1019,139 +1041,157 @@ async function loadState(){
   let gercekVeriGoruldu = false;
   fbDb.ref(FB_YONETIM_REF).on('value', snap=>{
     const gelen = snap.val();
-    console.log('[NÖBET-DEBUG] Firebase\'den veri geldi. Gelen şifre:', gelen && gelen.ayarlar && gelen.ayarlar.yoneticiSifre, '— o anki bellekteki şifre:', state && state.ayarlar && state.ayarlar.yoneticiSifre);
     if(gelen){
-      state = normalizeState(gelen);
-      idbSet(IDB_KEY, state).catch(()=>{});
       gercekVeriGoruldu = true;
+      bulutSurumu = gelen.surumId || '';
+      if(ilkYonetimYuklemesiTamam && kendiSurumlerim.has(bulutSurumu)){
+        // Kendi kaydımızın yankısı: ekrandaki state zaten bu (ya da daha yeni).
+        if(!bekleyenKayit) beklenenSurum = bulutSurumu;
+        yuklemeZamaniYaz();
+        return;
+      }
+      state = normalizeState(gelen);
+      beklenenSurum = bulutSurumu;
+      idbSet(IDB_KEY, state).catch(()=>{});
     } else if(!gercekVeriGoruldu){
-      // Firebase'de bu isim altında (görünürde) hiç yönetim verisi yok VE
-      // bu oturumda daha önce hiç gerçek veri görmedik — muhtemelen gerçek
-      // ilk kurulum. ÖNEMLİ GÜVENLİK KARARI: burada KESİNLİKLE yerel/
-      // varsayılan veriyi otomatik olarak Firebase'e YAZMIYORUZ; sadece
-      // ekranda boş/varsayılan bir durum GÖSTERİYORUZ. Kayıt YALNIZCA siz
-      // bilerek bir işlem yaptığınızda gerçekleşir.
+      // Henüz hiç yönetim verisi yok: ilk kurulum. Varsayılan durum yalnızca
+      // GÖSTERİLİR; siz bir işlem yapana kadar buluta yazılmaz.
       state = normalizeState(null);
     } else {
-      // Bu oturumda DAHA ÖNCE gerçek veri görmüştük; şimdi aniden "boş"
-      // bir sinyal geldi. Bu neredeyse kesinlikle geçici/hatalı bir
-      // sinyaldir (gerçek veri silinmiş olamaz — az önce oradaydı). Bu
-      // yüzden BUNU YOK SAYIYORUZ: ekranda hâlâ SON BİLİNEN GERÇEK veriyi
-      // gösteriyoruz, hiçbir şeyi sıfırlamıyoruz.
-      console.warn('[NÖBET-DEBUG] Daha önce gerçek veri görülmüştü, şimdi gelen "boş" sinyal YOK SAYILDI.');
+      // Bu oturumda gerçek veri görülmüştü; aniden gelen "boş" sinyal yok sayılır.
+      console.warn('Beklenmeyen boş veri sinyali yok sayıldı.');
       return;
     }
     ilkYonetimYuklemesiTamam = true;
     render();
-    const zEl = document.getElementById('yuklemeZamani');
-    if(zEl) zEl.textContent = 'ÇEVRİMİÇİDEN ALINDI: ' + new Date().toLocaleTimeString('tr-TR');
+    yuklemeZamaniYaz();
   }, err=>{
+    const yetkiYok = /permission/i.test((err && (err.code || err.message)) || '');
+    const msg = yetkiYok
+      ? 'BU HESABIN YÖNETİM VERİSİNE ERİŞİM YETKİSİ YOK. ÇIKIŞ YAPIP TEKRAR GİRİŞ YAPIN.'
+      : 'ÇEVRİMİÇİ BAĞLANTI YOK. SAYFAYI YENİLEYİN.';
     const el = document.getElementById('saveStatus');
-    if(el) el.textContent = 'ÇEVRİMİÇİ BAĞLANTI YOK — SON GÖRÜLEN VERİYLE DEVAM EDİLİYOR.';
+    if(el) el.textContent = msg;
+    if(!ilkYonetimYuklemesiTamam && mainEl) mainEl.innerHTML = '<div class="card"><p style="text-align:center;padding:30px 10px;">' + msg + '</p></div>';
   });
 }
 
+function yuklemeZamaniYaz(){
+  const zEl = document.getElementById('yuklemeZamani');
+  if(zEl) zEl.textContent = 'ÇEVRİMİÇİDEN ALINDI: ' + new Date().toLocaleTimeString('tr-TR');
+}
 
-// En son saveState() çağrısının bitmemiş olabilecek Firebase yazma işlemini
-// tutar. ÇIKIŞ YAP gibi sayfayı hemen yenileyen işlemler, veri kaybolmasın
-// diye bu işlemin bitmesini bekler (bkz. nbCikisYap()).
-let sonKayitPromise = null;
-let kayitBekleniyorMu = false;
+
+// ---- ÇAKIŞMA KORUMALI KAYIT ----
+// Her kayıt benzersiz bir surumId taşır. Bulutta bizim bildiğimizden FARKLI
+// bir sürüm varsa (başka bir sekme/cihaz araya girmişse) kayıt yapılmaz;
+// güncel veri yüklenir ve kullanıcı uyarılır. Kayıtlar sırayla işlenir.
+let bulutSurumu = '';            // buluttan en son görülen sürüm
+let beklenenSurum = '';          // bir sonraki kaydın üzerine yazacağı sürüm
+const kendiSurumlerim = new Set();
+let bekleyenKayit = 0;
+let kayitNesli = 0;              // hata/çakışmada sıradaki eski kayıtları iptal eder
+// ÇIKIŞ YAP gibi sayfayı yenileyen işlemler bu kaydın bitmesini bekler.
+let sonKayitPromise = Promise.resolve(true);
+
 window.addEventListener('beforeunload', function(e){
-  if(kayitBekleniyorMu){
+  if(bekleyenKayit > 0){
     e.preventDefault();
     e.returnValue = '';
   }
 });
 
-async function saveState(){
-  try{
-    await idbSet(IDB_KEY, state);
-  }catch(e){}
+function kayitDurumuYaz(metin){
   const el = document.getElementById('saveStatus');
-  // Firebase Realtime Database, JS nesnesinde "undefined" değer görürse
-  // YAZMAYI TAMAMEN REDDEDER (sessizce değil, hata fırlatarak) — bir yerde
-  // unutulmuş tek bir "undefined" bile TÜM state'in kaydedilmesini
-  // engelleyebilir. JSON üzerinden bir gidiş-dönüş yaparak (undefined alanlar
-  // JSON.stringify sırasında otomatik elenir) bunu güvenceye alıyoruz.
-  let temizState;
-  try{
-    temizState = JSON.parse(JSON.stringify(state));
-  }catch(e){
-    if(el) el.textContent = 'KAYIT HATASI: VERİ FORMATI BOZUK GÖRÜNÜYOR (' + e.message + ').';
-    console.error('saveState: state JSON\'a çevrilemedi', e, state);
-    return false;
-  }
-
-  // GÜVENLİK KİLİDİ: Buraya kadar hangi kod yolundan gelinirse gelinsin,
-  // eksik/bozuk görünen (ör. ayarlar veya nöbet yerleri hiç yoksa) bir
-  // "state" Firebase'e YAZILAMAZ. Bu, olası bir arka planda açık kalmış
-  // eski sekmenin veya beklenmeyen bir kod yolunun gerçek verinin üzerine
-  // BOŞ/varsayılan veri yazmasını önlemek için son bir güvenlik önlemidir.
-  const geçerliMi = temizState
-    && typeof temizState === 'object'
-    && temizState.ayarlar && typeof temizState.ayarlar === 'object'
-    && temizState.ogretmenler && typeof temizState.ogretmenler === 'object'
-    && Array.isArray(temizState.yerler) && temizState.yerler.length > 0
-    && temizState.dagitimlar && typeof temizState.dagitimlar === 'object';
-  if(!geçerliMi){
-    console.error('[NÖBET-DEBUG] GÜVENLİK KİLİDİ DEVREDE: eksik/bozuk state Firebase\'e YAZILMADI.', temizState);
-    if(el) el.textContent = 'KAYIT ENGELLENDİ: VERİ EKSİK GÖRÜNÜYORDU (GÜVENLİK KİLİDİ).';
-    try{ showAlert('GÜVENLİK KİLİDİ DEVREYE GİRDİ!\n\nKaydedilecek veri eksik/bozuk göründüğü için buluta YAZILMADI (gerçek verileriniz korundu). Lütfen sayfayı bir kez daha yükleyip tekrar deneyin ve bana bildirin.'); }catch(e2){}
-    return false;
-  }
-
-  console.log('[NÖBET-DEBUG] saveState: Firebase\'e YAZILACAK şifre:', temizState && temizState.ayarlar && temizState.ayarlar.yoneticiSifre);
-
-  // EK GÜVENLİK KİLİDİ: yazmadan hemen önce buluttaki MEVCUT öğretmen
-  // sayısına bakıyoruz. Eğer bulutta zaten birçok öğretmen kayıtlıyken bu
-  // yazma işlemi listeyi SIFIRA indirecekse (ör. başka bir sekmeden/eski
-  // bir oturumdan gelen boş bir state yanlışlıkla buraya karışmışsa), bunu
-  // GERÇEK bir "tüm öğretmenleri sil" isteğinden ayırt edemesek de, en
-  // azından yazmayı durdurup uyarıyoruz — sessizce silinmesindense.
-  try{
-    const mevcutSnap = await fbDb.ref(FB_YONETIM_REF + '/ogretmenler').once('value');
-    const mevcut = mevcutSnap.val();
-    const mevcutSayi = (mevcut && (((mevcut.sabah||[]).length) + ((mevcut.oglen||[]).length))) || 0;
-    const yeniSayi = ((temizState.ogretmenler.sabah||[]).length) + ((temizState.ogretmenler.oglen||[]).length);
-    if(mevcutSayi >= 5 && yeniSayi === 0){
-      console.error('[NÖBET-DEBUG] GÜVENLİK KİLİDİ: öğretmen listesi', mevcutSayi, '-> 0 olacaktı, YAZMA ENGELLENDİ.');
-      if(el) el.textContent = 'KAYIT ENGELLENDİ: TÜM ÖĞRETMENLER SİLİNMEK ÜZEREYDİ (GÜVENLİK KİLİDİ).';
-      try{ showAlert('GÜVENLİK KİLİDİ DEVREYE GİRDİ!\n\nBu işlem buluttaki ' + mevcutSayi + ' öğretmeni SIFIRA indirecekti. Olası bir hata/çakışma ihtimaline karşı bu kayıt YAPILMADI — gerçek verileriniz korundu. Lütfen sayfayı yeniden yükleyip tekrar deneyin ve bana bildirin.'); }catch(e2){}
-      return false;
-    }
-  }catch(e){
-    console.warn('[NÖBET-DEBUG] Öğretmen sayısı ön-kontrolü yapılamadı, devam ediliyor.', e);
-  }
-
-  let basarili = false;
-  const p = fbDb.ref(FB_YONETIM_REF).set(temizState).then(()=>{
-    if(el) el.textContent = 'KAYDEDİLDİ ✓ (ÇEVRİMİÇİ)';
-    basarili = true;
-  }).catch((e)=>{
-    console.error('saveState: Firebase\'e yazılamadı', e);
-    const isQuota = e && (e.name === 'QuotaExceededError' || e.code === 22 || e.code === 1014);
-    const msg = isQuota
-      ? 'KAYIT HATASI: DEPOLAMA ALANI DOLU! YEDEKLEYİP ESKİ DÖNEMLERİ SİLMEYİ DENEYİN.'
-      : 'ÇEVRİMİÇİ KAYDEDİLEMEDİ! (' + (e && e.message ? e.message : 'BİLİNMEYEN HATA') + ') — DEĞİŞİKLİK ŞİMDİLİK SADECE BU CİHAZDA.';
-    if(el) el.textContent = msg;
-    // Bu hatanın gözden kaçmaması için (sadece küçük yazı değil) GÖZ ARDI
-    // EDİLEMEYECEK bir uyarı penceresi de gösteriyoruz.
-    try{ showAlert('DEĞİŞİKLİK ÇEVRİMİÇİ KAYDEDİLEMEDİ!\n\n' + msg + '\n\nLÜTFEN İNTERNET BAĞLANTINIZI KONTROL EDİP TEKRAR DENEYİN.'); }catch(e2){}
-  }).finally(()=>{
-    kayitBekleniyorMu = false;
-  });
-  kayitBekleniyorMu = true;
-  sonKayitPromise = p;
-  await p;
-  return basarili;
+  if(el) el.textContent = metin;
 }
-// Sekme/pencere kapatılırken (veya arka plana alınırken) son durumu bir kez
-// daha diske yazar. saveState() her işlemden sonra zaten çağrılıyor olsa da,
-// bu ikinci güvenlik ağı, gözden kaçan bir çağrı yüzünden veri kaybını önler.
-window.addEventListener('beforeunload', saveState);
-window.addEventListener('pagehide', saveState);
 
+// secenek.bosaltmayaIzinVer: kullanıcı öğretmen listesini BİLEREK sildiğinde
+// (sıfırlama / tümünü temizle) "liste sıfırlanıyor" kilidini devre dışı bırakır.
+function saveState(secenek){
+  const bosaltmayaIzinVer = !!(secenek && secenek.bosaltmayaIzinVer);
+  if(!ilkYonetimYuklemesiTamam || !state) return Promise.resolve(false);
+
+  // JSON gidiş-dönüşü hem o anki halin kopyasını alır hem de Firebase'in
+  // reddettiği "undefined" alanları temizler.
+  const kopya = JSON.parse(JSON.stringify(state));
+  const gecerliMi = kopya.ayarlar && typeof kopya.ayarlar === 'object'
+    && kopya.ogretmenler && typeof kopya.ogretmenler === 'object'
+    && Array.isArray(kopya.yerler) && kopya.yerler.length > 0
+    && kopya.dagitimlar && typeof kopya.dagitimlar === 'object';
+  if(!gecerliMi){
+    kayitDurumuYaz('KAYIT ENGELLENDİ: VERİ EKSİK GÖRÜNÜYORDU (GÜVENLİK KİLİDİ).');
+    showAlert('KAYIT YAPILMADI!\n\nKaydedilecek veri eksik göründüğü için buluttaki veriler korundu (en az bir nöbet yeri tanımlı olmalıdır). Sayfayı yenileyip tekrar deneyin.');
+    return Promise.resolve(false);
+  }
+
+  const taban = beklenenSurum;
+  const yeniSurum = uid();
+  const nesil = kayitNesli;
+  kopya.surumId = yeniSurum;
+  beklenenSurum = yeniSurum;
+  kendiSurumlerim.add(yeniSurum);
+  bekleyenKayit++;
+  kayitDurumuYaz('KAYDEDİLİYOR…');
+
+  const p = sonKayitPromise
+    .then(()=> nesil === kayitNesli ? kaydiYaz(kopya, taban, bosaltmayaIzinVer) : false)
+    .finally(()=>{ bekleyenKayit--; });
+  sonKayitPromise = p;
+  return p;
+}
+
+async function kaydiYaz(kopya, taban, bosaltmayaIzinVer){
+  const say = o => o ? Object.keys(o.sabah||{}).length + Object.keys(o.oglen||{}).length : 0;
+  let engel = '';
+  const yavasUyari = setTimeout(()=>kayitDurumuYaz('BAĞLANTI BEKLENİYOR — HENÜZ KAYDEDİLMEDİ, SAYFAYI KAPATMAYIN.'), 8000);
+  try{
+    const sonuc = await fbDb.ref(FB_YONETIM_REF).transaction(mevcut=>{
+      engel = '';
+      // null, "henüz bilinmiyor" da olabilir; gerçekte veri varsa sunucu bu
+      // denemeyi reddeder ve fonksiyon güncel veriyle yeniden çağrılır.
+      if(mevcut === null) return kopya;
+      if((mevcut.surumId || '') !== taban){ engel = 'cakisma'; return undefined; }
+      if(!bosaltmayaIzinVer && say(mevcut.ogretmenler) >= 5 && say(kopya.ogretmenler) === 0){
+        engel = 'bosaltma'; return undefined;
+      }
+      return kopya;
+    }, undefined, false);
+
+    if(sonuc.committed){
+      kayitDurumuYaz('KAYDEDİLDİ ✓ (ÇEVRİMİÇİ)');
+      idbSet(IDB_KEY, kopya).catch(()=>{});
+      return true;
+    }
+
+    // Kayıt yapılmadı: sıradaki kayıtları iptal et, buluttaki güncel veriye dön.
+    const guncel = sonuc.snapshot.val();
+    kayitNesli++;
+    bulutSurumu = (guncel && guncel.surumId) || '';
+    beklenenSurum = bulutSurumu;
+    state = normalizeState(guncel);
+    render();
+    if(engel === 'bosaltma'){
+      kayitDurumuYaz('KAYIT ENGELLENDİ: TÜM ÖĞRETMENLER SİLİNMEK ÜZEREYDİ (GÜVENLİK KİLİDİ).');
+      showAlert('KAYIT YAPILMADI!\n\nBu işlem buluttaki tüm öğretmenleri silecekti. Verileriniz korundu. Listeyi gerçekten boşaltmak istiyorsanız TÜMÜNÜ TEMİZLE düğmesini kullanın.');
+    } else {
+      kayitDurumuYaz('KAYDEDİLMEDİ: VERİ BAŞKA BİR YERDEN DEĞİŞTİRİLMİŞ.');
+      showAlert('SON DEĞİŞİKLİĞİNİZ KAYDEDİLMEDİ!\n\nVeriler bu sırada başka bir cihazdan veya sekmeden değiştirilmiş. Güncel hali yüklendi; lütfen kontrol edip değişikliğinizi yeniden yapın.');
+    }
+    return false;
+  }catch(e){
+    console.error('Çevrimiçi kayıt başarısız:', e);
+    kayitNesli++;
+    beklenenSurum = bulutSurumu;
+    const yetkiYok = /permission/i.test((e && (e.code || e.message)) || '');
+    const neden = yetkiYok ? 'OTURUMUNUZUN YETKİSİ YOK. ÇIKIŞ YAPIP TEKRAR GİRİŞ YAPIN.' : 'İNTERNET BAĞLANTINIZI KONTROL EDİP TEKRAR DENEYİN.';
+    kayitDurumuYaz('ÇEVRİMİÇİ KAYDEDİLEMEDİ!');
+    showAlert('DEĞİŞİKLİK KAYDEDİLEMEDİ!\n\n' + neden);
+    return false;
+  }finally{
+    clearTimeout(yavasUyari);
+  }
+}
 
 
 // Kurum bilgileri (okul adı, alt başlık, notlar, düzenleyen/onaylayan vb.)
@@ -1167,7 +1207,7 @@ async function resetAllExceptKurum(){
   // ÖNİZLEME sonucunu (henüz kaydedilmemiş dağıtım) da temizle — aksi halde
   // sıfırlamadan sonra bile eski önizleme ekranda kalmaya devam eder.
   lastGenResults = { sabah: null, oglen: null };
-  await saveState();
+  return kaydetVeYayinla({ bosaltmayaIzinVer: true });
 }
 
 
@@ -2342,7 +2382,7 @@ function closeModal() {
 // manuel olarak düzeltmek için açılan pencere. Örn: hasta/raporlu bir
 // öğretmenin yerine geçici olarak başka biri yazılabilir. Her satır ya
 // mevcut öğretmen listesinden seçilir ya da serbest metin olarak yazılır.
-// KAYDET'e basıldığında state.dagitimlar güncellenir ve publishSchedule()
+// KAYDET'e basıldığında state.dagitimlar güncellenir ve kaydetVeYayinla()
 // ile ANINDA Firebase'e yazılıp öğretmen ekranına yayınlanır.
 function openHucreEditor(grup, batchIdx, ayIdx, yerId, gun){
   const modal = document.getElementById('appModal');
@@ -2450,13 +2490,10 @@ function openHucreEditor(grup, batchIdx, ayIdx, yerId, gun){
       if(!ay.tablo[yerId]) ay.tablo[yerId] = {};
       ay.tablo[yerId][gun] = temizIds;
     }
-    saveState();
     closeModal();
     render();
-    publishSchedule().then(()=>{
-      showAlert('HÜCRE GÜNCELLENDİ VE ÖĞRETMEN EKRANINA ANINDA YAYINLANDI.');
-    }).catch((err)=>{
-      showAlert('HÜCRE YEREL OLARAK GÜNCELLENDİ, ANCAK ÇEVRİMİÇİ YAYINLAMA BAŞARISIZ OLDU (İNTERNET BAĞLANTINIZI KONTROL EDİN): ' + err.message);
+    kaydetVeYayinla().then(ok=>{
+      if(ok) showAlert('HÜCRE GÜNCELLENDİ VE ÖĞRETMEN EKRANINA ANINDA YAYINLANDI.');
     });
   };
 
@@ -2799,7 +2836,7 @@ function renderAyarlarSubContent(){
     return `
     <div class="subhead">
       <h3>VERİ YEDEKLE / YÜKLE</h3>
-      <p>Tüm program verileriniz (kurum bilgileri, yerler, öğretmenler, istisnalar ve geçmiş dağıtımlar) artık ÇEVRİMİÇİ olarak (Firebase üzerinde) saklanır; doğru şifreyle her cihazdan aynı veriye ulaşılır. Yine de düzenli olarak yedek almanız önerilir.</p>
+      <p>Tüm program verileriniz (kurum bilgileri, yerler, öğretmenler, istisnalar ve geçmiş dağıtımlar) artık ÇEVRİMİÇİ olarak (Firebase üzerinde) saklanır; yönetici hesabıyla her cihazdan aynı veriye ulaşılır. Yine de düzenli olarak yedek almanız önerilir.</p>
     </div>
 
     <div class="subcard">
@@ -2845,22 +2882,29 @@ function renderAyarlarSubContent(){
     return `
     <div class="subhead">
       <h3>YÖNETİCİ ŞİFRESİ</h3>
-      <p>Bu şifre, öğretmenlerin gördüğü aynı sayfadan HERHANGİ bir cihaz/tarayıcıyla yönetici (bu panel) moduna geçebilmek için kullanılır. Şifreyi girmeyen herkes yalnızca görüntüleme (öğretmen) modunda kalır.</p>
+      <p>Giriş yapan hesap: <strong style="text-transform:none;">${esc((fbAuth.currentUser||{}).email||'')}</strong>. Giriş yapmayan herkes yalnızca görüntüleme (öğretmen) modunda kalır.</p>
     </div>
     <div class="subcard">
       <div class="subcard-title">ŞİFREYİ DEĞİŞTİR</div>
       <div class="field f-full">
-        <label>Yönetici Şifresi</label>
-        <input type="text" id="yoneticiSifreInput" value="${esc(state.ayarlar.yoneticiSifre||'')}">
+        <label>Mevcut Şifre</label>
+        <input type="password" id="sifreMevcut" autocomplete="current-password">
+      </div>
+      <div class="field f-full">
+        <label>Yeni Şifre (En Az 8 Karakter)</label>
+        <input type="password" id="sifreYeni" autocomplete="new-password">
+      </div>
+      <div class="field f-full">
+        <label>Yeni Şifre (Tekrar)</label>
+        <input type="password" id="sifreYeni2" autocomplete="new-password">
       </div>
       <div class="action-bar">
-        <button class="btn gold" data-act="saveYoneticiSifre">ŞİFREYİ KAYDET</button>
+        <button class="btn gold" data-act="saveYoneticiSifre">ŞİFREYİ DEĞİŞTİR</button>
       </div>
     </div>
     <div class="help-box warn">
-      <strong>DİKKAT:</strong> Şifreyi değiştirdiğinizde, daha önce bu cihazdan giriş yapmış olan yönetici oturumları
-      (siz dahil, çıkış yapmadığınız sürece) etkilenmez; ama BUNDAN SONRA giriş yapacak olan herkes (siz dahil,
-      başka bir cihazdan girdiğinizde) YENİ şifreyi kullanmalıdır. Şifreyi yalnızca güvendiğiniz kişilerle paylaşın.
+      <strong>DİKKAT:</strong> Büyük/küçük harf ayrımı vardır. Şifreyi değiştirdiğinizde bu hesapla açık olan diğer
+      cihazlardaki oturumların yeniden giriş yapması gerekir.
     </div>
     `;
   }
@@ -3960,17 +4004,17 @@ function bindEvents(){
     if(fileInput && fileInput.files && fileInput.files[0]){
       compressImageToDataURL(fileInput.files[0], 300, 0.85, (dataUrl)=>{
         if(!dataUrl){
-          saveState(); render();
-          showAlert('LOGO OKUNAMADI, DİĞER BİLGİLER YİNE DE KAYDEDİLDİ. LÜTFEN LOGOYU TEKRAR YÜKLEMEYİ DENEYİN.');
+          render();
+          saveState().then(ok=>{ if(ok) showAlert('LOGO OKUNAMADI, DİĞER BİLGİLER YİNE DE KAYDEDİLDİ. LÜTFEN LOGOYU TEKRAR YÜKLEMEYİ DENEYİN.'); });
           return;
         }
         state.kurum.logo = dataUrl;
-        saveState(); render();
-        showAlert('KURUM BİLGİLERİ VE LOGO KAYDEDİLDİ.');
+        render();
+        saveState().then(ok=>{ if(ok) showAlert('KURUM BİLGİLERİ VE LOGO KAYDEDİLDİ.'); });
       });
     } else {
-      saveState(); render();
-      showAlert('KURUM BİLGİLERİ KAYDEDİLDİ.');
+      render();
+      saveState().then(ok=>{ if(ok) showAlert('KURUM BİLGİLERİ KAYDEDİLDİ.'); });
     }
   };
 
@@ -4052,8 +4096,7 @@ function bindEvents(){
     isimler.forEach(ad=>{
       if(!mevcut.has(ad)){ state.mudurYardimcilari.push({id:uid(), ad}); mevcut.add(ad); }
     });
-    saveState(); render();
-    publishSchedule().catch(()=>{});
+    kaydetVeYayinla(); render();
   };
 
   qa('[data-act=delMudurYrd]').forEach(b=>b.onclick=()=>{
@@ -4069,8 +4112,7 @@ function bindEvents(){
           });
         }));
       });
-      saveState(); render();
-      publishSchedule().catch(()=>{});
+      kaydetVeYayinla(); render();
     });
   });
 
@@ -4098,7 +4140,7 @@ function bindEvents(){
       state.yerler.forEach(y=>{
         if(y.izinliOgretmenler) y.izinliOgretmenler[grup] = [];
       });
-      saveState(); render();
+      saveState({ bosaltmayaIzinVer: true }); render();
     });
   };
 
@@ -4187,9 +4229,8 @@ function bindEvents(){
     state.ayarlar.tarihAraliklari = tarihler;
     state.ayarlar.ekYer.sabah = qa('.ekYerChk[data-grup=sabah]').filter(c=>c.checked).map(c=>c.value);
     state.ayarlar.ekYer.oglen = qa('.ekYerChk[data-grup=oglen]').filter(c=>c.checked).map(c=>c.value);
-    saveState();
     render();
-    showAlert('DAĞITIM AYARLARI KAYDEDİLDİ.');
+    saveState().then(ok=>{ if(ok) showAlert('DAĞITIM AYARLARI KAYDEDİLDİ.'); });
   };
 
   qa('[data-act=istGrup]').forEach(b=>b.onclick=()=>{ istisnaGrup=b.dataset.grup; istisnaArama=''; istisnaTipFiltre='tumu'; istisnaDuzenlenenId=null; render(); });
@@ -4327,16 +4368,9 @@ function bindEvents(){
     // Kaydedilen dağıtım artık düzenlenebilir (hücre + müdür yardımcısı
     // satırı tıklanabilir) "KAYITLI DAĞITIM" görünümünde gösterilir.
     lastGenResults[grup] = null;
-    saveState();
     render();
-    bSaveDag.disabled = true;
-    publishSchedule().then(()=>{
-      showAlert('DAĞITIM KAYDEDİLDİ VE ÖĞRETMENLERİN GÖRDÜĞÜ SAYFAYA YAYINLANDI.');
-    }).catch((err)=>{
-      showAlert('DAĞITIM YEREL OLARAK KAYDEDİLDİ, ANCAK ÇEVRİMİÇİ YAYINLAMA BAŞARISIZ OLDU (İNTERNET BAĞLANTINIZI KONTROL EDİN): ' + err.message);
-    }).finally(()=>{
-      const btn = document.querySelector('[data-act=saveDagitim]');
-      if(btn) btn.disabled = false;
+    kaydetVeYayinla().then(ok=>{
+      if(ok) showAlert('DAĞITIM KAYDEDİLDİ VE ÖĞRETMENLERİN GÖRDÜĞÜ SAYFAYA YAYINLANDI.');
     });
   };
 
@@ -4347,9 +4381,8 @@ function bindEvents(){
     showConfirm(GRUP_ETIKET[grup] + ' İÇİN KAYDEDİLMİŞ TÜM DAĞITIM GEÇMİŞİ SİLİNECEK. EMİN MİSİNİZ?', () => {
       state.dagitimlar[grup] = [];
       lastGenResults[grup] = null;
-      saveState();
+      kaydetVeYayinla();
       render();
-      publishSchedule().catch(()=>{});
     });
   };
 
@@ -4362,9 +4395,8 @@ function bindEvents(){
     const etiket = batch.aylar.map(a=>a.ayEtiket).join(', ');
     showConfirm('"' + etiket + '" DÖNEMİ SİLİNECEK. BU İŞLEM GERİ ALINAMAZ. EMİN MİSİNİZ?', () => {
       state.dagitimlar[grup].splice(idx, 1);
-      saveState();
+      kaydetVeYayinla();
       render();
-      publishSchedule().catch(()=>{});
     });
   });
 
@@ -4381,24 +4413,22 @@ function bindEvents(){
 
   const bSaveSifre = q('[data-act=saveYoneticiSifre]');
   if(bSaveSifre) bSaveSifre.onclick = async ()=>{
-    const yeni = valRaw('yoneticiSifreInput').trim();
-    if(!yeni) return showAlert('ŞİFRE BOŞ OLAMAZ.');
-    console.log('[NÖBET-DEBUG] Şifre kaydet tıklandı. Yazılan yeni şifre:', yeni);
-    state.ayarlar.yoneticiSifre = yeni;
-    console.log('[NÖBET-DEBUG] state.ayarlar.yoneticiSifre şu an bellekte:', state.ayarlar.yoneticiSifre);
+    const mevcut = valRaw('sifreMevcut'), yeni = valRaw('sifreYeni');
+    if(!mevcut) return showAlert('LÜTFEN MEVCUT ŞİFRENİZİ GİRİN.');
+    if(yeni.length < 8) return showAlert('YENİ ŞİFRE EN AZ 8 KARAKTER OLMALIDIR.');
+    if(yeni !== valRaw('sifreYeni2')) return showAlert('YENİ ŞİFRELER BİRBİRİYLE AYNI DEĞİL.');
     bSaveSifre.disabled = true;
-    bSaveSifre.textContent = 'KAYDEDİLİYOR…';
-    // Burada bilerek saveState()'in ÇEVRİMİÇİ yazmayı bitirmesini
-    // BEKLİYORUZ: aksi halde "güncellendi" mesajı, veri Firebase'e
-    // ulaşmadan (hatta hiç ulaşmadan) gösterilmiş olabilir — tam da
-    // yaşadığınız "değişiklik görünmüyor" sorununun kaynağı buydu.
-    const basarili = await saveState();
-    console.log('[NÖBET-DEBUG] saveState bitti. başarılı mı:', basarili, '— bellekteki şifre şimdi:', state.ayarlar.yoneticiSifre);
-    render();
-    if(basarili){
-      showAlert('YÖNETİCİ ŞİFRESİ GÜNCELLENDİ VE ÇEVRİMİÇİ KAYDEDİLDİ.\n\nArtık hangi cihazdan girerseniz girin bu YENİ şifre geçerli.');
+    try{
+      const user = fbAuth.currentUser;
+      await user.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(user.email, mevcut));
+      await user.updatePassword(yeni);
+      render();
+      showAlert('ŞİFRENİZ DEĞİŞTİRİLDİ.');
+    }catch(e){
+      showAlert(girisHataMetni(e));
+    }finally{
+      bSaveSifre.disabled = false;
     }
-    // Başarısızsa saveState() zaten kendi kırmızı uyarı penceresini gösterdi.
   };
 
   qa('[data-act=istatistikGrup]').forEach(b=>b.onclick=()=>{ istatistikGrup=b.dataset.grup; render(); });
@@ -4418,10 +4448,9 @@ function bindEvents(){
   if(bResetAll) bResetAll.onclick = ()=>{
     showConfirm('KURUM BİLGİLERİ HARİÇ TÜM VERİLER (NÖBET YERLERİ, ÖĞRETMENLER, DAĞITIM AYARLARI, İSTİSNALAR VE KAYITLI DAĞITIM GEÇMİŞİ) SİLİNECEK. BU İŞLEM GERİ ALINAMAZ. DEVAM ETMEDEN ÖNCE YEDEK ALDIĞINIZDAN EMİN OLUN. EMİN MİSİNİZ?', () => {
       showConfirm('SON ONAY: SIFIRLAMA İŞLEMİ HEMEN UYGULANACAK VE GERİ ALINAMAYACAK. YİNE DE DEVAM ETMEK İSTİYOR MUSUNUZ?', async () => {
-        await resetAllExceptKurum();
+        const ok = await resetAllExceptKurum();
         render();
-        publishSchedule().catch(()=>{});
-        showAlert('SİSTEM KURUM BİLGİLERİ HARİÇ SIFIRLANDI. ARTIK NÖBET YERLERİNİ VE ÖĞRETMENLERİ SIFIRDAN TANIMLAYABİLİRSİNİZ.');
+        if(ok) showAlert('SİSTEM KURUM BİLGİLERİ HARİÇ SIFIRLANDI. ARTIK NÖBET YERLERİNİ VE ÖĞRETMENLERİ SIFIRDAN TANIMLAYABİLİRSİNİZ.');
       });
     });
   };
@@ -4432,7 +4461,7 @@ function bindEvents(){
     if(!file) return;
     importBackupJSON(file,
       async (parsed)=>{
-        state = parsed;
+        state = normalizeState(parsed);
         const basarili = await saveState();
         render();
         if(basarili){
@@ -4473,7 +4502,7 @@ let yazdirAy = 'TUMU';
 let yazdirYer = '';
 let yazdirOgretmen = '';
 
-function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','&':'&amp;'}[c])); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
 function toUpperTr(str){
   if(!str) return '';
@@ -4882,10 +4911,17 @@ async function indirJPG(){
   }
 }
 
+// Program yokken ya da yüklenemediğinde de yönetici giriş yapabilmeli.
+function girisliMesajGoster(metin){
+  document.getElementById('app').innerHTML = '<div class="msg">' + esc(metin)
+    + '<br><button class="h-giris-btn no-print" id="btnGirisYap" type="button" style="margin-top:16px;background:#1E3A6E;">🔐 GİRİŞ YAP</button></div>';
+  document.getElementById('btnGirisYap').onclick = tmGirisAc;
+}
+
 function render(){
   const app = document.getElementById('app');
   if(!veri || !veri.dagitimlar){
-    app.innerHTML = '<div class="msg">HENÜZ YAYINLANMIŞ BİR NÖBET ÇİZELGESİ YOK.</div>';
+    girisliMesajGoster('HENÜZ YAYINLANMIŞ BİR NÖBET ÇİZELGESİ YOK.');
     return;
   }
 
@@ -5071,7 +5107,7 @@ function yukle(){
     }
     render();
   }, err=>{
-    document.getElementById('app').innerHTML = '<div class="msg">VERİ YÜKLENEMEDİ: ' + esc(err.message) + '</div>';
+    girisliMesajGoster('VERİ YÜKLENEMEDİ: ' + err.message);
   });
 }
 
@@ -5701,9 +5737,10 @@ document.addEventListener('touchstart', asistanIlkEtkilesimdeSesOku);
 function tmGirisAc(){
   const overlay = document.getElementById('tmGirisModal');
   const hata = document.getElementById('tmGirisHata');
-  const input = document.getElementById('tmGirisSifre');
+  const input = document.getElementById('tmGirisEposta');
+  const sifreEl = document.getElementById('tmGirisSifre');
+  if(sifreEl) sifreEl.value = '';
   if(hata) hata.style.display = 'none';
-  if(input) input.value = '';
   if(overlay) overlay.style.display = 'flex';
   if(input) setTimeout(()=>input.focus(), 50);
 }
@@ -5711,21 +5748,9 @@ function tmGirisKapat(){
   const overlay = document.getElementById('tmGirisModal');
   if(overlay) overlay.style.display = 'none';
 }
-function tmSifreDogrula(girilenSifre){
-  return fbDb.ref('yonetimVerisi/ayarlar/yoneticiSifre').once('value').then(snap=>{
-    const dogruSifre = snap.val();
-    const girilen = String(girilenSifre||'').trim().toLocaleUpperCase('tr');
-    if(dogruSifre == null){
-      // Yönetim verisi Firebase'de henüz hiç oluşturulmadı (İLK KURULUM).
-      // Bu durumda yalnızca fabrika/varsayılan şifre (123456) ile girişe
-      // izin verilir. Giriş yapıldıktan sonra AYARLAR > 6'dan şifre hemen
-      // değiştirilmeli ve gerekirse eski bir JSON yedeği (AYARLAR > 5)
-      // içeri aktarılarak gerçek veriler yüklenmelidir.
-      return girilen === '123456';
-    }
-    const dogru = String(dogruSifre).trim().toLocaleUpperCase('tr');
-    return !!dogru && girilen === dogru;
-  });
+function tmGirisMesaj(metin){
+  const hata = document.getElementById('tmGirisHata');
+  if(hata){ hata.textContent = metin; hata.style.display = 'block'; }
 }
 
 // Not: "GİRİŞ YAP" düğmesi artık üstteki lacivert başlık çubuğunun sağında,
@@ -5737,23 +5762,29 @@ if(tmGirisOverlay) tmGirisOverlay.onclick = (e)=>{ if(e.target === tmGirisOverla
 const tmGirisForm = document.getElementById('tmGirisForm');
 if(tmGirisForm) tmGirisForm.onsubmit = (e)=>{
   e.preventDefault();
+  const eposta = document.getElementById('tmGirisEposta').value.trim();
   const sifre = document.getElementById('tmGirisSifre').value;
   const gonderBtn = tmGirisForm.querySelector('.tm-giris-gonder');
   if(gonderBtn){ gonderBtn.disabled = true; gonderBtn.textContent = 'KONTROL EDİLİYOR…'; }
-  tmSifreDogrula(sifre).then(dogruMu=>{
-    if(dogruMu){
-      try{ localStorage.setItem('nb_role', 'admin'); }catch(e){}
-      nbTazeYenile();
-    } else {
-      const hata = document.getElementById('tmGirisHata');
-      if(hata) hata.style.display = 'block';
+  fbAuth.signInWithEmailAndPassword(eposta, sifre)
+    .then(sonuc => yoneticiMi(sonuc.user))
+    .then(yetkili => {
+      if(yetkili){ nbTazeYenile(); return; }
+      return fbAuth.signOut().then(()=>{ throw { code:'nobet/yetki-yok' }; });
+    })
+    .catch(err => {
+      tmGirisMesaj(girisHataMetni(err));
       if(gonderBtn){ gonderBtn.disabled = false; gonderBtn.textContent = 'GİRİŞ YAP'; }
-    }
-  }).catch(()=>{
-    const hata = document.getElementById('tmGirisHata');
-    if(hata){ hata.style.display = 'block'; hata.textContent = 'BAĞLANTI HATASI, TEKRAR DENEYİN.'; }
-    if(gonderBtn){ gonderBtn.disabled = false; gonderBtn.textContent = 'GİRİŞ YAP'; }
-  });
+    });
+};
+const tmSifreUnuttum = document.getElementById('tmSifreUnuttum');
+if(tmSifreUnuttum) tmSifreUnuttum.onclick = ()=>{
+  const eposta = document.getElementById('tmGirisEposta').value.trim();
+  if(!eposta) return tmGirisMesaj('Önce e-posta adresinizi yazın.');
+  const gonderildi = 'Bu adrese ait bir hesap varsa şifre yenileme bağlantısı gönderildi.';
+  fbAuth.sendPasswordResetEmail(eposta)
+    .then(()=>tmGirisMesaj(gonderildi))
+    .catch(err=>tmGirisMesaj(err && err.code === 'auth/user-not-found' ? gonderildi : girisHataMetni(err)));
 };
 
 yukle();
@@ -5762,12 +5793,21 @@ yukle();
 
 
 /* ==============================================================
- * bootstrap.js — Şifreyle giden roller: 'teacher' (varsayılan,
- * görüntüleme) | 'admin' (yönetim paneli). Hangi modda açılacağı bu
- * cihazda daha önce doğru şifre girilip girilmediğine (localStorage)
- * bakılarak belirlenir; sayfa her açıldığında/roldeğiştiğinde TEK bir
- * mod için gerekli HTML kökü DOM'da bırakılır, diğeri tamamen kaldırılır.
+ * bootstrap.js — Roller: 'teacher' (varsayılan, görüntüleme) | 'admin'
+ * (yönetim paneli). Rol, Firebase oturumuna ve yoneticiler/<uid> kaydına
+ * göre belirlenir; sayfada TEK bir modun HTML kökü bırakılır.
  * ============================================================== */
+function girisHataMetni(err){
+  const kod = (err && err.code) || '';
+  if(['auth/wrong-password','auth/user-not-found','auth/invalid-credential','auth/invalid-login-credentials','auth/internal-error'].includes(kod)) return 'E-posta veya şifre hatalı.';
+  if(kod === 'auth/invalid-email') return 'E-posta adresi geçersiz.';
+  if(kod === 'auth/too-many-requests') return 'Çok fazla deneme yapıldı. Biraz bekleyip tekrar deneyin.';
+  if(kod === 'auth/weak-password') return 'Yeni şifre çok zayıf.';
+  if(kod === 'auth/operation-not-allowed') return 'Firebase panelinde E-posta/Şifre girişi açılmamış.';
+  if(kod === 'nobet/yetki-yok') return 'Bu hesabın yönetici yetkisi yok.';
+  return 'Bağlantı hatası, tekrar deneyin.' + (kod ? ' (' + kod + ')' : '');
+}
+
 function nbTazeYenile(){
   // DİKKAT: Bilerek location.reload() KULLANMIYORUZ — bazı tarayıcılar
   // (özellikle telefonlarda) normal bir yenilemeyi hâlâ önbellekten
@@ -5779,27 +5819,23 @@ function nbTazeYenile(){
   location.href = temelUrl + '?t=' + Date.now();
 }
 
-let nbRole = (function(){
-  try { return localStorage.getItem('nb_role') === 'admin' ? 'admin' : 'teacher'; }
-  catch(e){ return 'teacher'; }
-})();
-
 function nbCikisYap(){
-  // Az önce yapılmış bir değişikliğin Firebase'e yazılması bitmeden sayfa
-  // yenilenip veri kaybolmasın diye, varsa bekleyen kaydın bitmesini
-  // bekliyoruz (en fazla ~4 saniye; daha uzun sürerse yine de çıkış yapılır).
-  const bekleyen = (typeof sonKayitPromise !== 'undefined' && sonKayitPromise) ? sonKayitPromise : Promise.resolve();
+  // Bekleyen kaydın bitmesini bekle. 4 saniyede bitmezse tarayıcının
+  // "kaydedilmemiş değişiklik" uyarısı devreye girer.
   const zamanAsimi = new Promise(r=>setTimeout(r, 4000));
-  Promise.race([bekleyen.catch(()=>{}), zamanAsimi]).then(()=>{
-    try{ localStorage.removeItem('nb_role'); }catch(e){}
-    nbTazeYenile();
-  });
+  Promise.race([sonKayitPromise, zamanAsimi])
+    .then(()=>fbAuth.signOut())
+    .then(()=>{
+      // Ortak bilgisayarda yönetim verisinin kopyası kalmasın.
+      try{ localStorage.removeItem('nb_role'); localStorage.removeItem(STORAGE_KEY); indexedDB.deleteDatabase(IDB_NAME); }catch(e){}
+      nbTazeYenile();
+    });
 }
 
-window.onload = function(){
+function nbBaslat(rol){
   const adminRoot = document.getElementById('adminRoot');
   const teacherRoot = document.getElementById('teacherRoot');
-  if(nbRole === 'admin'){
+  if(rol === 'admin'){
     if(teacherRoot) teacherRoot.remove();
     if(adminRoot) adminRoot.style.display = '';
     const btnCikis = document.getElementById('btnCikisYap');
@@ -5812,6 +5848,16 @@ window.onload = function(){
     if(teacherRoot) teacherRoot.style.display = '';
     initTeacherApp();
   }
+}
+
+window.onload = function(){
+  const birak = fbAuth.onAuthStateChanged(user=>{
+    birak();
+    if(!user) return nbBaslat('teacher');
+    const zamanAsimi = new Promise(r=>setTimeout(()=>r(false), 8000));
+    Promise.race([yoneticiMi(user), zamanAsimi]).catch(()=>false)
+      .then(yetkili => nbBaslat(yetkili ? 'admin' : 'teacher'));
+  });
 };
 
 </script>
