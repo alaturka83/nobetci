@@ -1,6 +1,6 @@
 # Güvenli girişe geçiş
 
-Adımları bu sırayla yapın. 5. adım bitene kadar eski güvenlik açığı sürer.
+Adımları bu sırayla yapın. 4. adım bitene kadar eski güvenlik açığı sürer.
 
 ## 0. Yedek alın
 Mevcut sitede yönetici olarak girip **AYARLAR > 5. VERİ YEDEKLE** bölümünden JSON yedeği indirin.
@@ -23,16 +23,15 @@ Authentication > Settings altında **Authorized domains** listesinde sitenizin a
 
 `true` değeri metin ("true") değil, boolean olmalıdır. Birden fazla yönetici için her UID'yi ayrı ekleyin.
 
-## 4. Yeni dosyaları yayınlayın ve girişi deneyin
-Paketteki dosyaları proje klasörünüze, eskilerinin üzerine kopyalayıp GitHub'a gönderin.
-Site yayınlanınca e-posta ve şifrenizle giriş yapabildiğinizi doğrulayın.
-Eski sürümün açık kaldığı sekmeleri bütün cihazlarda kapatın.
-
-## 5. Veritabanı kurallarını yayınlayın (açığı asıl kapatan adım)
+## 4. Veritabanı kurallarını yayınlayın (açığı kapatan adım)
 **Realtime Database > Rules** ekranındaki içeriği `database.rules.json` dosyasının içeriğiyle değiştirip **Publish** deyin.
 
 Kontrol: Gizli pencerede şu adresi açın, "Permission denied" görmelisiniz:
 https://nobet-programi-d0ada-default-rtdb.europe-west1.firebasedatabase.app/yonetimVerisi.json
+
+## 5. Yeni dosyaları yayınlayın ve girişi deneyin
+Paketteki dosyaları proje klasörünüze, eskilerinin üzerine kopyalayıp GitHub'a gönderin.
+Site yayınlanınca e-posta ve şifrenizle giriş yapın. Eski sürümün açık kaldığı sekmeleri kapatın.
 
 ## 6. Eski şifreyi silin
 Realtime Database > Data altında `yonetimVerisi/ayarlar/yoneticiSifre` hâlâ duruyorsa silin
