@@ -1257,15 +1257,15 @@ img[data-logo]:not([src]){visibility:hidden;}
   .ayar-icerik .subhead p{max-width:none;font-size:12.5px;}
   .ayar-icerik .help-box{font-size:12.5px;padding:10px 13px;line-height:1.45;}
   .ayar-icerik > .action-bar{position:sticky;bottom:0;background:var(--card);padding-top:10px;border-top:1px solid var(--line);}
-  .ayar-icerik[data-sub=kurum] [data-kat=notlar]{grid-column:2;grid-row:2/4;}
+  .ayar-icerik[data-sub=kurum] [data-kat-adi=notlar]{grid-column:2;grid-row:2/4;}
   .ayar-icerik[data-sub=kurum] textarea{height:max(180px,calc(100vh - 365px));}
   .ayar-icerik[data-sub=kurum] .field-grid{grid-template-columns:1fr 1fr;gap:10px;}
   .ayar-icerik[data-sub=kurum] .logo-upload-row{flex-wrap:nowrap;}
   .ayar-icerik[data-sub=kurum] .logo-preview-box{width:54px;height:54px;}
   .ayar-icerik[data-sub=kurum] .logo-upload-row + .small-muted{display:none;}
-  .ayar-icerik[data-sub=kurum] [data-kat=onay] .field-grid{grid-template-columns:1fr 1fr 78px;align-items:end;}
-  .ayar-icerik[data-sub=kurum] [data-kat=kimlik] .row{margin-top:10px!important;}
-  .ayar-icerik[data-sub=kurum] [data-kat=kimlik] .row .field{flex:1 1 100%!important;}
+  .ayar-icerik[data-sub=kurum] [data-kat-adi=onay] .field-grid{grid-template-columns:1fr 1fr 78px;align-items:end;}
+  .ayar-icerik[data-sub=kurum] [data-kat-adi=kimlik] .row{margin-top:10px!important;}
+  .ayar-icerik[data-sub=kurum] [data-kat-adi=kimlik] .row .field{flex:1 1 100%!important;}
   .ayar-icerik[data-sub=ogretmenler],.ayar-icerik[data-sub=yerler]{grid-template-columns:290px minmax(0,1fr);}
   .ayar-icerik[data-sub=ogretmenler] textarea{height:max(120px,calc(100vh - 400px));}
   .ayar-icerik[data-sub=ogretmenler] .help-box{grid-column:1/-1;}
@@ -1402,6 +1402,97 @@ img[data-logo]:not([src]){visibility:hidden;}
   .alt-sayfa .ic-kutu{border-radius:20px 20px 0 0;padding:14px 16px calc(18px + env(safe-area-inset-bottom));}
 }
 @media print{ .alt-sayfa,.sayfalayici{display:none!important;} main.content,.sayfa,.sayfa-govde,.yaz-alan{height:auto!important;overflow:visible!important;display:block!important;} .sayfa{border:0!important;padding:0!important;box-shadow:none!important;} #printArea .card{zoom:1!important;width:auto!important;} }
+
+
+/* Geniş ekranda ad ile veriler yan yana dursun: boşluk veri sütunlarına dağılır */
+@media screen and (min-width:901px){
+  .matris{max-width:1150px;}
+  .matris th:first-child,.matris td:first-child{width:172px;}
+  .matris .t{width:46px;}
+  .matris .g,.matris .y{width:auto;}
+  .matris tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--navy-soft) 45%,transparent);}
+  .matris tbody tr:hover td{background:var(--accent-soft);}
+  .iki .matris th:first-child,.iki .matris td:first-child{width:var(--ad,124px);}
+  .iki .matris .t{width:34px;}
+  .iki .matris .g,.iki .matris .y{width:auto;}
+}
+@media screen and (min-width:1500px){ .iki .matris{font-size:13.5px;} .iki .matris th{font-size:11.5px;} }
+@media screen and (min-width:901px){
+  #istisnaTabloWrap table.istisna-tablo{max-width:900px;min-width:0;}
+  .istisna-tablo th,.istisna-tablo td{text-align:left!important;border-width:0 0 1px!important;}
+  .istisna-tablo th:nth-child(1),.istisna-tablo td:nth-child(1),.istisna-tablo th:nth-child(2),.istisna-tablo td:nth-child(2),.istisna-tablo th:nth-child(4),.istisna-tablo td:nth-child(4){width:1%;white-space:nowrap;}
+  #istisnaTabloWrap .istisna-tablo td:nth-child(1),#istisnaTabloWrap .istisna-tablo td:nth-child(2){padding-right:22px;}
+  .bugun-tablo td:first-child{width:150px;}
+  .bugun-tablo th:nth-child(2),.bugun-tablo td:nth-child(2){width:260px;}
+  .ayar-icerik[data-sub=yerler] table.data{max-width:760px;}
+}
+
+/* Dosya seçimi: tarayıcının kutusu yerine kendi düğmemiz */
+.gizli-dosya{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;}
+.gizli-dosya:focus-visible + .btn{outline:2.5px solid var(--accent);outline-offset:2px;}
+label.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 15px;border:1.5px solid var(--line);border-radius:var(--radius-sm);background:var(--card);color:var(--navy);font-size:13.5px!important;font-weight:700;cursor:pointer;}
+label.btn:hover{background:var(--accent-soft);border-color:var(--accent);}
+
+/* Kişi listeleri */
+.kisi-alani .temizle{display:none;}
+.kisi-ust{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.kisi-ust b{font-size:14px;color:var(--navy);}
+.kisi-ust .btn{margin-left:auto;}
+.kisi-izgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:0 18px;}
+.kisi-izgara button{display:flex;align-items:center;gap:8px;min-width:0;min-height:36px;padding:0 4px;background:none;border:0;border-bottom:1px solid var(--line);font-size:13px;font-weight:700;color:var(--text);text-align:left;cursor:pointer;}
+.kisi-izgara button:hover{background:var(--accent-soft);}
+.kisi-izgara button i{font-style:normal;font-weight:600;font-size:11px;color:var(--muted);min-width:17px;text-align:right;}
+.kisi-izgara button span.ad{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.kisi-izgara button .ico{color:var(--muted);font-size:14px;}
+.alt-form{display:flex;flex-direction:column;gap:10px;margin-top:12px;}
+.alt-form label{font-size:12.5px;font-weight:700;color:var(--muted);}
+.alt-form input,.alt-form textarea{text-transform:uppercase;font-size:16px;min-height:46px;}
+.alt-form textarea{min-height:150px;}
+.alt-form .iki-dugme{display:flex;gap:8px;}
+.alt-form .iki-dugme .btn{flex:1;}
+.kurum-sekme{display:none!important;}
+
+@media screen and (max-width:900px){
+  .kurum-sekme{display:flex!important;width:100%;margin-bottom:12px;}
+  .ayar-icerik[data-sub=kurum] .subcard > .subcard-title{display:none!important;}
+  .ayar-icerik[data-sub=kurum] .subcard{display:none;border:0;padding:0;}
+  .ayar-icerik[data-sub=kurum][data-bolum=kimlik] [data-bolum-adi=kimlik],.ayar-icerik[data-sub=kurum][data-bolum=onay] [data-bolum-adi=onay],.ayar-icerik[data-sub=kurum][data-bolum=notlar] [data-bolum-adi=notlar]{display:flex;flex-direction:column;gap:14px;}
+  .ayar-icerik[data-sub=kurum] .field-grid{grid-template-columns:1fr;gap:14px;}
+  .ayar-icerik[data-sub=kurum] .row{flex-direction:column;align-items:stretch!important;gap:14px;margin:0!important;}
+  .ayar-icerik[data-sub=kurum] .row > .field{flex:none!important;}
+  .ayar-icerik[data-sub=kurum] .logo-alani{order:-1;}
+  .ayar-icerik[data-sub=kurum] [data-bolum-adi=kimlik] > .row{display:contents;}
+  .ayar-icerik[data-sub=kurum] .logo-alani > label:first-child,.ayar-icerik[data-sub=kurum] .logo-alani .small-muted{display:none;}
+  .ayar-icerik[data-sub=kurum] .logo-preview-box{width:84px;height:84px;border-radius:16px;}
+  .ayar-icerik[data-sub=kurum] label.btn{min-height:46px;}
+  .ayar-icerik[data-sub=kurum] input[type=text],.ayar-icerik[data-sub=kurum] input[type=number]{min-height:48px;}
+  .ayar-icerik[data-sub=kurum] #kurumNotlar{height:max(200px,calc(100vh - 365px));height:max(200px,calc(100dvh - 365px));font-size:14px;line-height:1.5;}
+  .ayar-icerik[data-sub=kurum] > .action-bar{margin-top:14px;}
+  .ayar-icerik[data-sub=kurum] > .action-bar .btn{width:100%;min-height:48px;}
+  .ayar-icerik[data-sub=ogretmenler] > .tm-grup{display:flex;margin-bottom:10px;}
+  .ayar-icerik[data-sub=ogretmenler] > .tm-grup button{padding:0 4px;font-size:13px;gap:5px;}
+  .ayar-icerik[data-sub=ogretmenler] > .tm-grup .ico{display:none;}
+  .ekle-form{display:none!important;}
+  .kisi-alani{border:0!important;padding:0!important;}
+  .kisi-alani > .subcard-title{display:none;}
+  .kisi-izgara{grid-auto-flow:column;grid-template-columns:1fr 1fr;grid-template-rows:repeat(var(--satir-sayisi),var(--satir,38px));gap:0 14px;}
+  .kisi-izgara.tek{grid-auto-flow:row;grid-template-columns:1fr;grid-template-rows:none;}
+  .kisi-izgara button{min-height:0;font-size:12.5px;padding:0 2px;gap:6px;}
+  .kisi-izgara.tek button{min-height:48px;font-size:14px;}
+  .kisi-izgara:not(.tek) button .ico{display:none;}
+  .kisi-ust{flex-wrap:wrap;gap:0 10px;margin-bottom:4px;position:relative;padding-right:100px;min-height:44px;align-content:center;}
+  .kisi-ust b,.kisi-ust .small-muted{width:100%;}
+  .kisi-ust .small-muted{font-size:11.5px;}
+  .kisi-ust .btn{position:absolute;right:0;top:0;}
+}
+@media screen and (min-width:901px){
+  .kisi-ust .btn{display:none;}
+  .ayar-icerik > .tm-grup{grid-column:1/-1;justify-self:start;}
+}
+@media screen and (min-width:901px) and (max-height:800px){ .kisi-izgara{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));} .kisi-izgara button{min-height:28px;} }
+.matris .sifir{opacity:1;color:color-mix(in srgb,var(--muted) 55%,var(--card));}
+@media screen and (min-width:901px){ .iki .matris th{font-size:9.5px;letter-spacing:-.045em;padding-left:0;padding-right:0;} .iki .matris th:first-child{font-size:11px;letter-spacing:0;} }
+@media screen and (min-width:1500px){ .iki .matris th{font-size:10.5px;letter-spacing:-.03em;} .iki .matris th:first-child{font-size:12px;} }
 
 /* Resmî çizelge her temada aynı: beyaz kâğıt, standart renkler */
 #printArea,#tmPrintArea{--navy:#122240;--navy-soft:#E9EFF7;--text:#182033;--muted:#5B667C;--gold-soft:#FAF0DC;--card:#fff;--line:#DEE2EA;--baslik-font:var(--font);}
@@ -1711,9 +1802,13 @@ function istatistikGorunumu(liste, yerler){
   return `<div class="matrisler" data-matris></div>
     <div class="ist-izgara" style="--satir-sayisi:${Math.ceil(istListe.length/2)}">${istListe.map((s,i)=>`<button type="button" data-ist-kisi="${i}" data-ad="${esc(s.ad.toLocaleLowerCase('tr'))}"><span>${esc(s.ad)}</span><b class="${s.sinif}">${s.total}</b></button>`).join('')}</div>`;
 }
+// Dar sütunda ortadan bölünecek uzun tek sözcükleri kısaltır (tam adı ipucunda görünür).
+function yerBasligi(ad){
+  return window.innerWidth >= 1500 ? ad : ad.split(' ').map(s=>s.length > 7 ? s.slice(0,4) + '.' : s).join(' ');
+}
 function matrisHtml(liste){
   const say = (n, sinif) => `<td class="${sinif}${n ? '' : ' sifir'}">${n||0}</td>`;
-  return `<table class="matris"><thead><tr><th>Öğretmen</th><th class="t">Top.</th>${Object.keys(GUN_GORUNUM).map((g,i)=>`<th class="g${i?'':' ilk'}">${gunKisa(g)}</th>`).join('')}${istYerler.map((y,i)=>`<th class="y${i?'':' ilk'}" title="${esc(y.ad)}">${esc(y.ad)}</th>`).join('')}</tr></thead>
+  return `<table class="matris"><thead><tr><th>Öğretmen</th><th class="t">Top.</th>${Object.keys(GUN_GORUNUM).map((g,i)=>`<th class="g${i?'':' ilk'}">${gunKisa(g)}</th>`).join('')}${istYerler.map((y,i)=>`<th class="y${i?'':' ilk'}" title="${esc(y.ad)}">${esc(yerBasligi(y.ad))}</th>`).join('')}</tr></thead>
     <tbody>${liste.map(s=>`<tr data-ad="${esc(s.ad.toLocaleLowerCase('tr'))}"><td title="${esc(s.ad)}">${esc(s.ad)}</td><td class="t ${s.sinif}">${s.total}</td>${Object.keys(GUN_GORUNUM).map((g,i)=>say(s.days[g], 'g'+(i?'':' ilk'))).join('')}${istYerler.map((y,i)=>say(s.places[y.id], 'y'+(i?'':' ilk'))).join('')}</tr>`).join('')}</tbody></table>`;
 }
 // Satır yüksekliğini ve sütun sayısını pencereye göre ayarlar: liste ekrana sığsın.
@@ -1728,10 +1823,11 @@ function istatistikSigdir(){
     return;
   }
   const bos = window.innerHeight - m.getBoundingClientRect().top - 42 - (document.getElementById('main') ? 38 : 34);
-  const iki = m.clientWidth >= 2*(264 + istYerler.length*40) + 16 && istListe.length*30 > bos;
+  const iki = istListe.length > 12 && m.clientWidth >= 2*(264 + istYerler.length*40) + 16 && istListe.length*30 > bos;
   m.classList.toggle('iki', iki);
   const satir = iki ? Math.ceil(istListe.length/2) : istListe.length;
   m.innerHTML = iki ? matrisHtml(istListe.slice(0, satir)) + matrisHtml(istListe.slice(satir)) : matrisHtml(istListe);
+  if(iki) m.style.setProperty('--ad', sinirla(124, Math.round(m.clientWidth * .11), 176) + 'px');
   m.style.setProperty('--satir', sinirla(20, Math.floor(bos / satir) - 1, 38) + 'px');
 }
 document.addEventListener('click', e=>{
@@ -1771,7 +1867,7 @@ document.addEventListener('click', e=>{
   onizlemeSayfa += Number(b.dataset.sayfa); onizlemeGoster(); window.dispatchEvent(new Event('onizleme'));
 });
 let sigdirZaman = null;
-window.addEventListener('resize', ()=>{ clearTimeout(sigdirZaman); sigdirZaman = setTimeout(()=>{ istatistikSigdir(); onizlemeGoster(); }, 120); });
+window.addEventListener('resize', ()=>{ clearTimeout(sigdirZaman); sigdirZaman = setTimeout(()=>{ istatistikSigdir(); onizlemeGoster(); kisiListesiSigdir(); }, 120); });
 
 // ---- Tema ----
 function temaUygula(ad){
@@ -1957,6 +2053,7 @@ let currentTab = 'ozet';
 let sonYayinTarihi = null;
 // ---- Mobil ekran durumu ----
 let ayarAcik = false;      // ayarlarda menüden bir alt sayfa açıldı mı
+let kurumBolum = 'kimlik'; // kurum bilgilerinde telefonda görünen bölüm
 let istFormAcik = false;   // istisna ekleme/düzenleme formu açık mı
 let mobilAy = {};          // grup -> dağıtımda görünen ay sırası
 let mobilGun = null;       // dağıtımda görünen gün sırası (0-4)
@@ -3671,6 +3768,7 @@ function render(){
   mobilBagla(main);
   istatistikSigdir();
   onizlemeGoster();
+  kisiListesiSigdir();
   bindEvents();
   updateCekilisModal();
   gecmis.esitle();
@@ -3708,6 +3806,14 @@ function mobilBagla(main){
   main.querySelectorAll('[data-mob-gun]').forEach(b=>b.onclick=()=>{ mobilGun = Number(b.dataset.mobGun); mobilYenile(); });
   const serit = main.querySelector('.ay-serit .active'); if(serit) serit.parentElement.scrollLeft = serit.offsetLeft - 60;
   main.querySelectorAll('.gun-tablo').forEach(t=>kaydirBagla(t, y=>{ if(!mobilMi()) return; mobilGun = (mobilGunSirasi() + y + 5) % 5; mobilYenile(); }));
+  // Bölüm değişince sayfa yeniden çizilmez: yazılıp kaydedilmemiş bilgiler kaybolmaz.
+  main.querySelectorAll('[data-bolum-sec]').forEach(b=>b.onclick=()=>{
+    kurumBolum = b.dataset.bolumSec;
+    main.querySelector('.ayar-icerik').dataset.bolum = kurumBolum;
+    main.querySelectorAll('[data-bolum-sec]').forEach(x=>x.classList.toggle('active', x===b));
+  });
+  main.querySelectorAll('[data-kisi]').forEach(b=>b.onclick=()=>kisiPenceresi(b.dataset.grup, b.dataset.kisi));
+  main.querySelectorAll('[data-kisi-ekle]').forEach(b=>b.onclick=()=>kisiEklePenceresi(b.dataset.kisiEkle));
   const ac = document.getElementById('istFormAc'); if(ac) ac.onclick = ()=>istForm(true);
 }
 function mobilYenile(){ const y = window.scrollY; render(); window.scrollTo(0, y); }
@@ -3816,7 +3922,7 @@ function renderAyarlar(){
       <button data-act="ayarlarSubTab" data-sub="yedek" class="${ayarlarSubTab==='yedek'?'active':''}">${icon('kaydet')}Veri yedekle / yükle</button>
       <button data-act="ayarlarSubTab" data-sub="guvenlik" class="${ayarlarSubTab==='guvenlik'?'active':''}">${icon('istisna')}Yönetici şifresi</button>
     </div>
-    <div class="ayar-icerik" data-sub="${ayarlarSubTab}">${renderAyarlarSubContent()}</div>`);
+    <div class="ayar-icerik" data-sub="${ayarlarSubTab}" data-bolum="${kurumBolum}">${renderAyarlarSubContent()}</div>`);
 }
 
 
@@ -3828,7 +3934,8 @@ function renderAyarlarSubContent(){
       <p>Bu bilgiler, oluşturduğunuz nöbet çizelgesinin başlığında, imza bölümünde ve alt notlarında otomatik olarak kullanılır.</p>
     </div>
 
-    <div class="subcard" data-kat="kimlik">
+    <div class="tm-grup kurum-sekme">${[['kimlik','Okul'],['onay','Onay'],['notlar','Notlar']].map(([id,ad])=>`<button type="button" data-bolum-sec="${id}" class="${kurumBolum===id?'active':''}">${ad}</button>`).join('')}</div>
+    <div class="subcard" data-kat-adi="kimlik" data-bolum-adi="kimlik">
       <div class="subcard-title">Kurum kimliği</div>
       <div class="field-grid">
         <div class="field f-full">
@@ -3841,7 +3948,7 @@ function renderAyarlarSubContent(){
           <label>Çizelge alt başlığı</label>
           <input type="text" id="kurumAltB" value="${esc(state.kurum.altBaslik)}" placeholder="ÖRN. NÖBETÇİ ÖĞRETMEN ÇİZELGESİ">
         </div>
-        <div class="field" style="flex:0 0 auto;">
+        <div class="field logo-alani" style="flex:0 0 auto;">
           <label>Kurum logosu (PNG veya JPG)</label>
           <div class="logo-upload-row">
             <div class="logo-preview-box" id="kurumLogoPreviewBox">
@@ -3849,14 +3956,14 @@ function renderAyarlarSubContent(){
                 ? `<img id="kurumLogoPreviewImg" src="${state.kurum.logo}" alt="Logo önizleme">`
                 : `<span id="kurumLogoPreviewEmpty" class="logo-preview-empty">Önizleme</span>`}
             </div>
-            <input type="file" id="kurumLogoFile" accept="image/*">
+            <input type="file" id="kurumLogoFile" class="gizli-dosya" accept="image/*"><label class="btn" for="kurumLogoFile">${icon('resim')}${state.kurum.logo ? 'Logoyu değiştir' : 'Logo seç'}</label>
           </div>
           <div class="small-muted" style="margin-top:6px;max-width:280px;">Kenar çubuğunda ve çizelge çıktısında görünür. Kare ve şeffaf arka planlı görsel önerilir.</div>
         </div>
       </div>
     </div>
 
-    <div class="subcard" data-kat="onay" data-kat-kapali>
+    <div class="subcard" data-kat-adi="onay" data-bolum-adi="onay">
       <div class="subcard-title">Onay bilgileri</div>
       <div class="field-grid">
         <div class="field">
@@ -3874,7 +3981,7 @@ function renderAyarlarSubContent(){
       </div>
     </div>
 
-    <div class="subcard" data-kat="notlar" data-kat-kapali>
+    <div class="subcard" data-kat-adi="notlar" data-bolum-adi="notlar">
       <div class="subcard-title">Çizelge notları</div>
       <div class="field f-full">
         <label>Çıktının altında numaralı liste olarak görünür (her satır ayrı bir madde olur)</label>
@@ -3958,7 +4065,7 @@ function renderAyarlarSubContent(){
       <h3>Öğretmen listeleri</h3>
       <p>Sabahçı ve öğlenci gruplarındaki öğretmenleri ayrı ayrı yönetin. Her grup, kendi nöbet dağıtımı için bağımsız olarak hesaplanır.</p>
     </div>
-    <div class="subtabs">
+    <div class="tm-grup">
       <button data-act="ogrGrup" data-grup="sabah" class="${dagitimGrupAyarlar==='sabah'?'active':''}">${icon('sabah')}Sabahçı <span class="rozet">${state.ogretmenler.sabah.length}</span></button>
       <button data-act="ogrGrup" data-grup="oglen" class="${dagitimGrupAyarlar==='oglen'?'active':''}">${icon('oglen')}Öğlenci <span class="rozet">${state.ogretmenler.oglen.length}</span></button>
       <button data-act="ogrGrup" data-grup="mudur" class="${dagitimGrupAyarlar==='mudur'?'active':''}">${icon('kisi')}Müdür yrd. <span class='rozet'>${(state.mudurYardimcilari||[]).length}</span></button>
@@ -4067,7 +4174,7 @@ function renderAyarlarSubContent(){
       <div class="subcard-title">Yedekten geri yükle</div>
       <div class="field f-full">
         <label>Yedek dosyası seç (.json)</label>
-        <input type="file" id="importBackupFile" accept=".json">
+        <div><input type="file" id="importBackupFile" class="gizli-dosya" accept=".json"><label class="btn" for="importBackupFile">${icon('icesAktar')}Yedek dosyası seç</label></div>
       </div>
     </div>
 
@@ -4127,41 +4234,109 @@ function renderAyarlarSubContent(){
 }
 
 
+// Öğretmen ve müdür yardımcısı listeleri aynı bileşeni kullanır. grup: 'sabah' | 'oglen' | 'mudur'
+function kisiler(grup){ return grup==='mudur' ? (state.mudurYardimcilari = state.mudurYardimcilari || []) : state.ogretmenler[grup]; }
+function kisiListesi(grup){
+  const liste = kisiler(grup).slice().sort((a,b)=>a.ad.localeCompare(b.ad,'tr')), tek = liste.length <= 10;
+  return `<div class="subcard kisi-alani">
+      <div class="kisi-ust"><b>${liste.length} ${grup==='mudur'?'müdür yardımcısı':'öğretmen'}</b><span class="small-muted">Düzeltmek veya silmek için ada dokunun.</span><button type="button" class="btn gold" data-kisi-ekle="${grup}">${icon('ekle')}Ekle</button></div>
+      ${liste.length ? `<div class="kisi-izgara ${tek?'tek':''}" style="--satir-sayisi:${Math.ceil(liste.length/2)}">${liste.map((o,n)=>`<button type="button" data-kisi="${esc(o.id)}" data-grup="${grup}" title="${esc(o.ad)}"><i>${n+1}</i><span class="ad">${esc(o.ad)}</span>${icon('duzenle')}</button>`).join('')}</div>` : '<div class="empty">Liste boş.</div>'}
+      ${grup!=='mudur' && liste.length ? `<button type="button" class="btn danger small temizle" data-act="clearOgretmenler" data-grup="${grup}">Listenin tamamını sil</button>` : ''}
+    </div>`;
+}
+function kisiListesiSigdir(){
+  const iz = document.querySelector('.kisi-izgara:not(.tek)');
+  if(!iz || !mobilMi()) return;
+  const satir = Number(iz.style.getPropertyValue('--satir-sayisi'));
+  const bos = window.innerHeight - iz.getBoundingClientRect().top - window.scrollY - 84;
+  iz.style.setProperty('--satir', Math.max(30, Math.min(46, Math.floor(bos/satir))) + 'px');
+}
+// Metindeki her satırı listeye ekler; eklenen kişi sayısını döndürür.
+function kisiEkle(grup, metin){
+  const liste = kisiler(grup), mevcut = new Set(liste.map(o=>o.ad));
+  let eklenen = 0;
+  metin.split('\n').map(x=>toUpperTr(x).trim()).filter(Boolean).forEach(ad=>{
+    if(mevcut.has(ad)) return;
+    liste.push({id:uid(), ad}); mevcut.add(ad); eklenen++;
+  });
+  if(eklenen){ grup==='mudur' ? kaydetVeYayinla() : saveState(); render(); }
+  return eklenen;
+}
+function kisiEklePenceresi(grup){
+  altSayfa(grup==='mudur' ? 'Müdür yardımcısı ekle' : (grup==='sabah' ? 'Sabahçı' : 'Öğlenci') + ' öğretmen ekle', `<div class="alt-form">
+    <label for="altKisiMetin">Her satıra bir ad yazın. Hazır listeyi de yapıştırabilirsiniz.</label>
+    <textarea id="altKisiMetin" placeholder="AYŞE DEMİR"></textarea>
+    <button type="button" class="btn gold" id="altKisiEkle">${icon('ekle')}Listeye ekle</button>
+    ${grup!=='mudur' && kisiler(grup).length ? '<button type="button" class="yazi-btn" id="altKisiTemizle" style="color:var(--danger);">Listenin tamamını sil</button>' : ''}</div>`);
+  const temizle = document.getElementById('altKisiTemizle');
+  if(temizle) temizle.onclick = ()=>{ altSayfaKapat(); document.querySelector('.kisi-alani .temizle').click(); };
+  const alan = document.getElementById('altKisiMetin'); alan.focus();
+  document.getElementById('altKisiEkle').onclick = ()=>{
+    if(!alan.value.trim()) return alan.focus();
+    const n = kisiEkle(grup, alan.value);
+    altSayfaKapat();
+    if(!n) showAlert('Yazdığınız adlar zaten listede.');
+  };
+}
+function kisiPenceresi(grup, id){
+  const kisi = kisiler(grup).find(o=>o.id===id); if(!kisi) return;
+  altSayfa('Kişiyi düzenle', `<div class="alt-form">
+    <label for="altKisiAd">Ad soyad</label><input type="text" id="altKisiAd" value="${esc(kisi.ad)}">
+    <div class="iki-dugme"><button type="button" class="btn danger" id="altKisiSil">${icon('sil')}Sil</button><button type="button" class="btn gold" id="altKisiKaydet">${icon('kaydet')}Kaydet</button></div></div>`);
+  document.getElementById('altKisiKaydet').onclick = ()=>{
+    const ad = toUpperTr(document.getElementById('altKisiAd').value).trim();
+    // Pencere açıkken veri başka cihazdan yenilenmiş olabilir; kişiyi yeniden bul.
+    const guncel = kisiler(grup).find(o=>o.id===id);
+    if(!ad || !guncel) return;
+    if(ad !== guncel.ad && kisiler(grup).some(o=>o.ad===ad)) return showAlert('Bu ad listede zaten var.');
+    altSayfaKapat();
+    if(ad === guncel.ad) return;
+    guncel.ad = ad;
+    kaydetVeYayinla(); render();
+  };
+  document.getElementById('altKisiSil').onclick = ()=>{
+    altSayfaKapat();
+    showConfirm('"' + kisi.ad + '" listeden silinsin mi? ' + (grup==='mudur' ? 'Çizelgelerdeki yerinden de kaldırılır.' : 'İstisnaları da silinir, kayıtlı programdaki nöbetleri boş görünür.'), ()=>kisiSil(grup, id));
+  };
+}
+function kisiSil(grup, id){
+  if(grup==='mudur'){
+    state.mudurYardimcilari = kisiler('mudur').filter(x=>x.id!==id);
+    ['sabah','oglen'].forEach(g=>(state.dagitimlar[g]||[]).forEach(b=>(b.aylar||[]).forEach(ay=>{
+      if(ay.mudurYardimcisi) GUNLER.forEach(gun=>{ if(ay.mudurYardimcisi[gun]) ay.mudurYardimcisi[gun] = ay.mudurYardimcisi[gun].filter(x=>x!==id); });
+    })));
+    kaydetVeYayinla();
+  } else {
+    state.ogretmenler[grup] = state.ogretmenler[grup].filter(o=>o.id!==id);
+    state.istisnalar = state.istisnalar.filter(i=>!(i.grup===grup && i.ogretmenId===id));
+    state.yerler.forEach(y=>{ if(y.izinliOgretmenler && y.izinliOgretmenler[grup]) y.izinliOgretmenler[grup] = y.izinliOgretmenler[grup].filter(x=>x!==id); });
+    saveState();
+  }
+  render();
+}
+
 function renderMudurYardimcilari(){
-  const list = state.mudurYardimcilari || [];
-  const rows = list.length ? list.map(m=>`<span class="pill rm" data-act="delMudurYrd" data-id="${m.id}">${esc(m.ad)}</span>`).join('') : `<div class="empty">Henüz müdür yardımcısı eklenmedi.</div>`;
   return `
-    <div class="subcard" data-kat="myekle" data-kat-kapali>
+    <div class="subcard ekle-form">
       <div class="subcard-title">Müdür yardımcısı ekle</div>
       <div class="field f-full">
-        <label>İsimleri buraya yapıştırın (her satıra bir isim)</label>
+        <label>Her satıra bir ad</label>
         <textarea id="mudurYrdPaste" rows="4" placeholder="AYŞEGÜL ŞÖLEN&#10;..."></textarea>
       </div>
-      <div class="action-bar">
-        <button class="btn gold" data-act="addMudurYrd">Listeye ekle</button>
-      </div>
+      <div class="action-bar"><button class="btn gold" data-act="addMudurYrd">Listeye ekle</button></div>
     </div>
-    <div class="subcard">
-      <div class="subcard-title">Mevcut liste <span class="count">${list.length} kişi</span></div>
-      <div>${rows}</div>
-    </div>
-    <div class="help-box">
-      Müdür yardımcıları otomatik dağıtıma <strong>katılmaz</strong>. Her çizelgenin en altındaki
-      <strong>Nöbetçi müdür yardımcısı</strong> satırına, nöbet dağıtımı sekmesinde ilgili güne tıklanarak elle yerleştirilir;
-      yerleştirilen isimler çizelge çıktısında ve öğretmen ekranında otomatik görünür. Yeni bir dağıtım oluşturulduğunda
-      son kaydedilen haftalık müdür yardımcısı düzeni otomatik olarak aktarılır.
-    </div>
+    ${kisiListesi('mudur')}
+    <div class="help-box"><span>Müdür yardımcıları otomatik dağıtıma katılmaz. Nöbet dağıtımı sayfasında çizelgenin en alt satırına dokunarak yerleştirilir;
+      yeni dağıtımda son kayıtlı haftalık düzen aynen aktarılır.</span></div>
   `;
 }
 
 function renderOgretmenGrup(grup){
-  const list = state.ogretmenler[grup];
-  const rows = list.length ? list.map(o=>`<span class="pill rm" data-act="delOgretmen" data-grup="${grup}" data-id="${o.id}">${esc(o.ad)}</span>`).join('') : `<div class="empty">Bu grupta henüz öğretmen yok.</div>`;
   return `
-    <div class="subcard" data-kat="ogrekle" data-kat-kapali>
+    <div class="subcard ekle-form">
       <div class="subcard-title">Öğretmen ekle</div>
       <div class="field f-full">
-        <label>İsimleri buraya yapıştırın (her satıra bir isim)</label>
+        <label>Her satıra bir ad</label>
         <textarea id="ogretmenPaste" rows="6" placeholder="AHMET YILMAZ&#10;AYŞE DEMİR&#10;..."></textarea>
       </div>
       <div class="action-bar">
@@ -4169,10 +4344,7 @@ function renderOgretmenGrup(grup){
         <button class="btn danger small" data-act="clearOgretmenler" data-grup="${grup}" style="margin-left:auto;">Tümünü temizle</button>
       </div>
     </div>
-    <div class="subcard">
-      <div class="subcard-title">Mevcut liste <span class="count">${list.length} öğretmen</span></div>
-      <div>${rows}</div>
-    </div>
+    ${kisiListesi(grup)}
   `;
 }
 
@@ -5178,51 +5350,11 @@ function bindEvents(){
   qa('[data-act=ogrGrup]').forEach(b=>b.onclick=()=>{ dagitimGrupAyarlar=b.dataset.grup; render(); });
 
   const bAddMY = q('[data-act=addMudurYrd]');
-  if(bAddMY) bAddMY.onclick = ()=>{
-    if(!Array.isArray(state.mudurYardimcilari)) state.mudurYardimcilari = [];
-    const isimler = valRaw('mudurYrdPaste').split('\n').map(s=>toUpperTr(s).trim()).filter(Boolean);
-    if(!isimler.length) return showAlert('Lütfen en az bir isim yazın.');
-    const mevcut = new Set(state.mudurYardimcilari.map(m=>m.ad));
-    isimler.forEach(ad=>{
-      if(!mevcut.has(ad)){ state.mudurYardimcilari.push({id:uid(), ad}); mevcut.add(ad); }
-    });
-    kaydetVeYayinla(); render();
-  };
-
-  qa('[data-act=delMudurYrd]').forEach(b=>b.onclick=()=>{
-    const m = (state.mudurYardimcilari||[]).find(x=>x.id===b.dataset.id);
-    showConfirm('"' + (m ? m.ad : '') + '" listeden silinecek. Çizelgelerde yerleştirildiği hücrelerden de kaldırılır. Emin misiniz?', ()=>{
-      const id = b.dataset.id;
-      state.mudurYardimcilari = (state.mudurYardimcilari||[]).filter(x=>x.id!==id);
-      ['sabah','oglen'].forEach(g=>{
-        (state.dagitimlar[g]||[]).forEach(batch=>(batch.aylar||[]).forEach(ay=>{
-          if(!ay.mudurYardimcisi) return;
-          GUNLER.forEach(gun=>{
-            if(ay.mudurYardimcisi[gun]) ay.mudurYardimcisi[gun] = ay.mudurYardimcisi[gun].filter(x=>x!==id);
-          });
-        }));
-      });
-      kaydetVeYayinla(); render();
-    });
-  });
-
+  if(bAddMY) bAddMY.onclick = ()=>{ if(!kisiEkle('mudur', valRaw('mudurYrdPaste'))) showAlert('Lütfen listede olmayan en az bir ad yazın.'); };
   const bAddOgr = q('[data-act=addOgretmenler]');
-  if(bAddOgr) bAddOgr.onclick = ()=>{
-    const grup = bAddOgr.dataset.grup;
-    const text = valRaw('ogretmenPaste');
-    const isimler = text.split('\n').map(s=>toUpperTr(s).trim()).filter(Boolean);
-    const mevcut = new Set(state.ogretmenler[grup].map(o=>o.ad));
-    isimler.forEach(ad=>{
-      if(!mevcut.has(ad)){
-        state.ogretmenler[grup].push({id:uid(), ad});
-        mevcut.add(ad);
-      }
-    });
-    saveState(); render();
-  };
+  if(bAddOgr) bAddOgr.onclick = ()=>{ if(!kisiEkle(bAddOgr.dataset.grup, valRaw('ogretmenPaste'))) showAlert('Lütfen listede olmayan en az bir ad yazın.'); };
 
-  const bClearOgr = q('[data-act=clearOgretmenler]');
-  if(bClearOgr) bClearOgr.onclick = ()=>{
+  qa('[data-act=clearOgretmenler]').forEach(bClearOgr=>bClearOgr.onclick = ()=>{
     const grup = bClearOgr.dataset.grup;
     showConfirm(GRUP_ETIKET[grup] + ' içindeki tüm öğretmenler ve istisnalar silinecek. Emin misiniz?', () => {
       state.ogretmenler[grup] = [];
@@ -5232,19 +5364,8 @@ function bindEvents(){
       });
       saveState({ bosaltmayaIzinVer: true }); render();
     });
-  };
-
-  qa('[data-act=delOgretmen]').forEach(b=>b.onclick=()=>{
-    const grup = b.dataset.grup;
-    state.ogretmenler[grup] = state.ogretmenler[grup].filter(o=>o.id!==b.dataset.id);
-    state.istisnalar = state.istisnalar.filter(i=>!(i.grup===grup && i.ogretmenId===b.dataset.id));
-    state.yerler.forEach(y=>{
-      if(y.izinliOgretmenler && y.izinliOgretmenler[grup]){
-        y.izinliOgretmenler[grup] = y.izinliOgretmenler[grup].filter(id=>id!==b.dataset.id);
-      }
-    });
-    saveState(); render();
   });
+
 
   qa('.ekYerChk').forEach(cb=>cb.onchange=()=>{
     const grup = cb.dataset.grup;
